@@ -10308,29 +10308,30 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           {tab==="insights" && (()=>{
             const hasData = employees.length > 0 && Object.keys(schedule).length > 0;
             const urgencyColor = { low:"#4CAF7D", medium:"#E8A93A", high:"#C0392B" };
-            const scoreColor = v => v >= 75 ? "#4CAF7D" : v >= 50 ? "#E8A93A" : "#C0392B";
-            const scoreBg    = v => v >= 75 ? "#F0FFF4" : v >= 50 ? "#FEF3E2" : "#FDECEA";
+            const scoreColor = v => skin?.insights ? skin.insights.scoreColor(T,v) : (v >= 75 ? "#4CAF7D" : v >= 50 ? "#E8A93A" : "#C0392B");
+            const scoreBg    = v => skin?.insights ? skin.insights.scoreBg(T,v) : (v >= 75 ? "#F0FFF4" : v >= 50 ? "#FEF3E2" : "#FDECEA");
 
             return (
-              <div style={{display:"flex", flexDirection:"column", gap:12}}>
+              <div className={skin?.insights ? "vins" : undefined} style={{display:"flex", flexDirection:"column", gap:12}}>
+                {skin?.insights && <style>{skin.insights.css(T)}</style>}
 
                 {/* Header */}
                 <div style={{display:"flex", alignItems:"flex-start", justifyContent:"space-between", flexWrap:"wrap", gap:12}}>
                   <div>
-                    <h2 style={{margin:"0 0 4px", fontSize:20, fontWeight:800, color:T.text}}>Business Insights</h2>
+                    <h2 className="vins-h" style={{margin:"0 0 4px", fontSize:20, fontWeight:800, color:T.text}}>Business Insights</h2>
                     <p style={{margin:0, fontSize:12, color:T.sub, lineHeight:1.5}}>
                       Automated analysis of your schedule, labor costs, and team.
                       {insight && <span style={{marginLeft:6, color:T.sub}}>Last updated {new Date(insight.generatedAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span>}
                     </p>
                   </div>
                   <div style={{display:"flex",gap:8,alignItems:"center",flexShrink:0}}>
-                    <button onClick={()=>setInsightsPanel(p=>p==="notif"?null:"notif")}
+                    <button className={skin?.insights ? "vins-ic"+(insightsPanel==="notif"?" on":"") : undefined} onClick={()=>setInsightsPanel(p=>p==="notif"?null:"notif")}
                       title="Notification preferences"
                       style={{background:insightsPanel==="notif"?T.accent:T.muted,border:`1px solid ${insightsPanel==="notif"?T.accent:T.border}`,borderRadius:9,width:38,height:38,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,cursor:"pointer",transition:"all 0.15s",position:"relative"}}>
                       🔔
                       {notifFreq!=="off"&&<span style={{position:"absolute",top:4,right:4,width:7,height:7,borderRadius:"50%",background:T.accent,border:`1.5px solid ${T.bg}`}}/>}
                     </button>
-                    <button onClick={generateInsight} disabled={insightLoading}
+                    <button className={skin?.insights ? "vins-gen" : undefined} onClick={generateInsight} disabled={insightLoading}
                       style={{
                         background: insightLoading ? T.muted : T.accent,
                         color: insightLoading ? T.sub : "white",
@@ -10342,34 +10343,34 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       {insightLoading ? (
                         <><span style={{display:"inline-block", animation:"spin 1s linear infinite"}}>⟳</span> Analyzing...</>
                       ) : (
-                        <><span>🧠</span> {insight ? "Refresh Analysis" : "Generate Insights"}</>
+                        <>{!skin?.insights && <span>🧠</span>} {insight ? "Refresh Analysis" : "Generate Insights"}</>
                       )}
                     </button>
                     {pulseHistory.length > 0 && (
-                      <button onClick={()=>setInsightsPanel(p=>p==="history"?null:"history")}
+                      <button className={skin?.insights ? "vins-pill"+(insightsPanel==="history"?" on":"") : undefined} onClick={()=>setInsightsPanel(p=>p==="history"?null:"history")}
                         title="Score history"
                         style={{background:insightsPanel==="history"?T.accent:T.muted,border:`1px solid ${insightsPanel==="history"?T.accent:T.border}`,borderRadius:9,height:38,padding:"0 14px",display:"flex",alignItems:"center",gap:6,fontSize:12,fontWeight:700,color:insightsPanel==="history"?"white":T.sub,cursor:"pointer",transition:"all 0.15s"}}>
-                        📈 History
+                        {skin?.insights ? "" : "📈 "}History
                       </button>
                     )}
-                    <button onClick={()=>{ const next = insightsPanel!=="prices"; setInsightsPanel(next?"prices":null); if (next && !priceData) loadPriceChanges(); }}
+                    <button className={skin?.insights ? "vins-pill"+(insightsPanel==="prices"?" on":"") : undefined} onClick={()=>{ const next = insightsPanel!=="prices"; setInsightsPanel(next?"prices":null); if (next && !priceData) loadPriceChanges(); }}
                       title="Price Changes"
                       style={{background:insightsPanel==="prices"?T.accent:T.muted,border:`1px solid ${insightsPanel==="prices"?T.accent:T.border}`,borderRadius:9,height:38,padding:"0 14px",display:"flex",alignItems:"center",gap:6,fontSize:12,fontWeight:700,color:insightsPanel==="prices"?"white":T.sub,cursor:"pointer",transition:"all 0.15s"}}>
-                      💲 Price Changes{priceData?.changes?.length ? ` · ${priceData.changes.length}` : ""}
+                      {skin?.insights ? "" : "💲 "}Price Changes{priceData?.changes?.length ? ` · ${priceData.changes.length}` : ""}
                     </button>
                   </div>
                 </div>
 
                 {/* Pulse Score History panel */}
                 {insightsPanel==="history" && pulseHistory.length > 0 && (
-                  <Card T={T} style={{padding:"13px 17px"}}>
+                  <Card T={T} style={skin?.insights ? skin.insights.panel(T) : {padding:"13px 17px"}}>
                     <div style={{fontWeight:800,fontSize:14,color:T.text,marginBottom:14,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                      <span>📈 Score History</span>
+                      <span>{skin?.insights ? "" : "📈 "}Score History</span>
                       <span style={{fontSize:11,color:T.sub,fontWeight:500}}>{pulseHistory.length} week{pulseHistory.length!==1?"s":""} tracked</span>
                     </div>
                     <div style={{display:"flex",flexDirection:"column",gap:6}}>
                       {pulseHistory.slice(0,8).map((h,i)=>{
-                        const color = h.score>=75?"#4CAF7D":h.score>=50?"#E8A93A":h.score>=30?"#C0392B":"#7B0000";
+                        const color = skin?.insights ? skin.insights.scoreColor(T,h.score) : (h.score>=75?"#4CAF7D":h.score>=50?"#E8A93A":h.score>=30?"#C0392B":"#7B0000");
                         const bg    = h.score>=75?"#F0FFF4":h.score>=50?"#FEF3E2":h.score>=30?"#FDECEA":"#FDECEA";
                         const isCurrent = i===0;
                         const weekDate = h.weekStart ? new Date(h.weekStart+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"}) : "—";
@@ -10377,14 +10378,14 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                         const prevScore = pulseHistory[i+1]?.score;
                         const delta = prevScore != null ? h.score - prevScore : null;
                         return (
-                          <div key={h.id||i} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 12px",borderRadius:10,background:isCurrent?bg:T.muted,border:`1px solid ${isCurrent?color+"40":T.border}`}}>
+                          <div key={h.id||i} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 12px",borderRadius:10,background:isCurrent?(skin?.insights ? color+"1A" : bg):T.muted,border:`1px solid ${isCurrent?color+"40":T.border}`}}>
                             <div style={{width:44,height:44,borderRadius:10,background:isCurrent?color:T.border,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
-                              <span style={{fontSize:16,fontWeight:900,color:"white",lineHeight:1}}>{h.score}</span>
+                              <span style={{fontSize:16,fontWeight:900,color:(skin?.insights && isCurrent) ? skin.insights.onScore(T) : "white",lineHeight:1}}>{h.score}</span>
                             </div>
                             <div style={{flex:1,minWidth:0}}>
                               <div style={{display:"flex",alignItems:"center",gap:6}}>
                                 <span style={{fontWeight:700,fontSize:13,color:isCurrent?color:T.text}}>{h.label}</span>
-                                {isCurrent && <span style={{fontSize:9,fontWeight:700,color:color,background:bg,border:`1px solid ${color}30`,borderRadius:4,padding:"1px 5px"}}>THIS WEEK</span>}
+                                {isCurrent && <span style={{fontSize:9,fontWeight:700,color:color,background:skin?.insights ? "transparent" : bg,border:`1px solid ${color}30`,borderRadius:4,padding:"1px 5px"}}>THIS WEEK</span>}
                               </div>
                               <div style={{fontSize:11,color:T.sub,marginTop:2}}>Week of {weekDate} · Saved {genDate}</div>
                             </div>
@@ -10412,13 +10413,13 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
                 {/* Notification preferences panel */}
                 {insightsPanel==="notif" && (
-                  <Card T={T} style={{padding:"14px 16px",border:`1.5px solid ${T.accent}28`,background:T.accent+"08"}}>
+                  <Card T={T} style={skin?.insights ? skin.insights.panel(T) : {padding:"14px 16px",border:`1.5px solid ${T.accent}28`,background:T.accent+"08"}}>
                     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
                       <div>
-                        <div style={{fontWeight:800,fontSize:14,color:T.text}}>🔔 Pulse Notifications</div>
+                        <div style={{fontWeight:800,fontSize:14,color:T.text}}>{skin?.insights ? "" : "🔔 "}Pulse Notifications</div>
                         <div style={{fontSize:11,color:T.sub,marginTop:2}}>When should ShiftWise remind you to run your weekly analysis?</div>
                       </div>
-                      <button onClick={()=>setInsightsPanel(null)} style={{background:T.muted,border:"none",borderRadius:"50%",width:28,height:28,fontSize:16,cursor:"pointer",color:T.sub,display:"flex",alignItems:"center",justifyContent:"center"}}>×</button>
+                      <button className={skin?.insights ? "vins-x" : undefined} onClick={()=>setInsightsPanel(null)} style={{background:T.muted,border:"none",borderRadius:"50%",width:28,height:28,fontSize:16,cursor:"pointer",color:T.sub,display:"flex",alignItems:"center",justifyContent:"center"}}>×</button>
                     </div>
                     <div style={{marginBottom:14}}>
                       <div style={{fontSize:10,fontWeight:700,color:T.sub,textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:8}}>Frequency</div>
@@ -10429,7 +10430,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           {k:"weekly", l:"Weekly",     d:"Pick a day below"},
                           {k:"off",    l:"Off",        d:"No reminders"},
                         ].map(opt=>(
-                          <button key={opt.k} onClick={()=>{ setNotifFreq(opt.k); try{localStorage.setItem("sw_notif_freq",opt.k);}catch{} }}
+                          <button key={opt.k} className={skin?.insights ? "vins-opt"+(notifFreq===opt.k?" on":"") : undefined} onClick={()=>{ setNotifFreq(opt.k); try{localStorage.setItem("sw_notif_freq",opt.k);}catch{} }}
                             title={opt.d}
                             style={{background:notifFreq===opt.k?T.accent:T.muted,color:notifFreq===opt.k?"white":T.sub,border:`1.5px solid ${notifFreq===opt.k?T.accent:T.border}`,borderRadius:8,padding:"7px 14px",fontWeight:700,fontSize:12,cursor:"pointer",transition:"all 0.15s"}}>
                             {opt.l}
@@ -10442,7 +10443,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                         <div style={{fontSize:10,fontWeight:700,color:T.sub,textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:8}}>Day of week</div>
                         <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
                           {["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map(day=>(
-                            <button key={day} onClick={()=>{ setNotifDay(day); try{localStorage.setItem("sw_notif_day",day);}catch{} }}
+                            <button key={day} className={skin?.insights ? "vins-opt"+(notifDay===day?" on":"") : undefined} onClick={()=>{ setNotifDay(day); try{localStorage.setItem("sw_notif_day",day);}catch{} }}
                               style={{background:notifDay===day?T.accent:T.muted,color:notifDay===day?"white":T.sub,border:`1.5px solid ${notifDay===day?T.accent:T.border}`,borderRadius:8,padding:"6px 12px",fontWeight:700,fontSize:11,cursor:"pointer",transition:"all 0.15s"}}>
                               {day.slice(0,3)}
                             </button>
@@ -10459,9 +10460,9 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                         {notifFreq==="weekly" && `You'll see a Pulse reminder every ${notifDay} when you open the app.`}
                       </span>
                     </div>
-                    <div style={{background:"#F5EEFF",borderRadius:9,padding:"10px 14px",border:"1px solid #9B59B630"}}>
-                      <div style={{fontSize:11,fontWeight:700,color:"#9B59B6",marginBottom:3}}>📧 Email & SMS Digest — Coming Soon</div>
-                      <div style={{fontSize:11,color:"#7D4B9E",lineHeight:1.5}}>Get your Weekly Pulse delivered to your inbox or phone every Monday morning. Available on the Pro plan.</div>
+                    <div style={skin?.insights ? skin.insights.soon(T).box : {background:"#F5EEFF",borderRadius:9,padding:"10px 14px",border:"1px solid #9B59B630"}}>
+                      <div style={{fontSize:11,fontWeight:700,color:skin?.insights ? skin.insights.soon(T).title : "#9B59B6",marginBottom:3}}>{skin?.insights ? "" : "📧 "}Email & SMS Digest — Coming Soon</div>
+                      <div style={{fontSize:11,color:skin?.insights ? skin.insights.soon(T).text : "#7D4B9E",lineHeight:1.5}}>Get your Weekly Pulse delivered to your inbox or phone every Monday morning. Available on the Pro plan.</div>
                     </div>
                   </Card>
                 )}
@@ -10499,8 +10500,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   const readyToGenerate = hasEmployees && hasShifts;
 
                   const stepIcon = (done, active) => ({
-                    bg: done ? "#E8F5E9" : active ? "#EBF5FF" : T.muted,
-                    color: done ? "#2D6A4F" : active ? "#185FA5" : T.sub,
+                    bg: done ? (skin?.insights ? "rgba(34,197,94,.16)" : "#E8F5E9") : active ? (skin?.insights ? skin.insights.faint(T) : "#EBF5FF") : T.muted,
+                    color: done ? (skin?.insights ? skin.insights.good(T) : "#2D6A4F") : active ? (skin?.insights ? skin.insights.ink(T) : "#185FA5") : T.sub,
                     symbol: done ? "✓" : active ? "→" : "·",
                   });
 
@@ -10518,7 +10519,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <div style={{flex:1}}>
                             <div style={{fontWeight:700, fontSize:14, color:hasEmployees ? T.text : T.sub, marginBottom:3}}>Employees added</div>
                             <div style={{fontSize:12, color:T.sub, lineHeight:1.5}}>{hasEmployees ? `${employees.length} team member${employees.length !== 1 ? "s" : ""} on your roster with roles and hourly rates.` : "Add your team in Settings → Team Roster so ShiftWise can calculate labor cost."}</div>
-                            {hasEmployees && <span style={{display:"inline-block", marginTop:5, fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:20, background:UI.goodBg, color:"#2D6A4F"}}>Done</span>}
+                            {hasEmployees && <span style={{display:"inline-block", marginTop:5, fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:20, background:UI.goodBg, color:(skin?.insights ? skin.insights.good(T) : "#2D6A4F")}}>Done</span>}
                             {!hasEmployees && <button onClick={()=>setTab("settings")} style={{marginTop:8, background:"transparent", border:`1px solid ${T.border}`, borderRadius:8, padding:"5px 12px", fontSize:12, color:T.text, cursor:"pointer", fontWeight:600}}>Go to Settings →</button>}
                           </div>
                         </div>
@@ -10531,7 +10532,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <div style={{flex:1}}>
                             <div style={{fontWeight:700, fontSize:14, color:hasShifts ? T.text : hasEmployees ? T.text : T.sub, marginBottom:3}}>Build your first week of shifts</div>
                             <div style={{fontSize:12, color:T.sub, lineHeight:1.5}}>Head to the Schedule tab and assign shifts to your team. ShiftWise needs at least one scheduled week to generate your Pulse.</div>
-                            {hasShifts && <span style={{display:"inline-block", marginTop:5, fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:20, background:UI.goodBg, color:"#2D6A4F"}}>Done</span>}
+                            {hasShifts && <span style={{display:"inline-block", marginTop:5, fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:20, background:UI.goodBg, color:(skin?.insights ? skin.insights.good(T) : "#2D6A4F")}}>Done</span>}
                             {hasEmployees && !hasShifts && <button onClick={()=>setTab("grid")} style={{marginTop:8, background:"transparent", border:`1px solid ${T.border}`, borderRadius:8, padding:"5px 12px", fontSize:12, color:T.text, cursor:"pointer", fontWeight:600}}>Go to Schedule →</button>}
                           </div>
                         </div>
@@ -10558,10 +10559,10 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
                     {/* Headline + Score */}
                     <Card T={T} style={{padding:0, overflow:"hidden"}}>
-                      <div style={{background:T.dark, padding:"13px 17px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, flexWrap:"wrap"}}>
+                      <div style={{background:skin?.insights ? skin.insights.band(T) : T.dark, padding:"13px 17px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, flexWrap:"wrap"}}>
                         <div style={{flex:1, minWidth:200}}>
-                          <div style={{fontSize:10, fontWeight:700, color:"#666", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:6}}>This Week's Headline</div>
-                          <div style={{fontSize:17, fontWeight:800, color:"white", lineHeight:1.4}}>{insight.headline}</div>
+                          <div style={{fontSize:10, fontWeight:700, color:skin?.insights ? skin.insights.sub(T) : "#666", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:6}}>This Week's Headline</div>
+                          <div style={{fontSize:17, fontWeight:800, color:skin?.insights ? skin.insights.ink(T) : "white", lineHeight:1.4}}>{insight.headline}</div>
                         </div>
                         {insight.score && (
                           <ScoreCard score={insight.score} scoreColor={scoreColor} scoreBg={scoreBg} history={pulseHistory} isOpen={scoreOpen} onToggle={setScoreOpen} T={T} />
@@ -10582,7 +10583,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                               ].map(s=>(
                                 <div key={s.label} style={{display:"flex", alignItems:"flex-start", gap:10, marginBottom:10,
                                   padding:"8px 10px", borderRadius:8,
-                                  background: insight.score.label===s.label ? s.bg : "transparent",
+                                  background: insight.score.label===s.label ? (skin?.insights ? s.color+"1F" : s.bg) : "transparent",
                                   border: insight.score.label===s.label ? `1px solid ${s.color}30` : "1px solid transparent"}}>
                                   <div style={{width:10, height:10, borderRadius:"50%", background:s.color, flexShrink:0, marginTop:2}}/>
                                   <div>
@@ -10622,7 +10623,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       {insight.positives?.length > 0 && (
                         <div style={{background:UI.goodBg, borderBottom:`1px solid #4CAF7D20`, padding:"10px 20px", display:"flex", gap:16, flexWrap:"wrap"}}>
                           {insight.positives.map((p, i) => (
-                            <div key={i} style={{display:"flex", alignItems:"center", gap:6, fontSize:12, color:"#2D6A4F", fontWeight:600}}>
+                            <div key={i} style={{display:"flex", alignItems:"center", gap:6, fontSize:12, color:(skin?.insights ? skin.insights.good(T) : "#2D6A4F"), fontWeight:600}}>
                               <span style={{color:"#4CAF7D"}}>✓</span> {p}
                             </div>
                           ))}
@@ -10633,9 +10634,9 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     {/* Priority Actions */}
                     {insight.actions?.length > 0 && (
                       <Card T={T} style={{overflow:"hidden"}}>
-                        <div style={{padding:"11px 18px", background:T.dark, display:"flex", alignItems:"center", gap:8}}>
+                        <div style={{padding:"11px 18px", background:skin?.insights ? skin.insights.band(T) : T.dark, display:"flex", alignItems:"center", gap:8}}>
                           <span style={{fontSize:16}}>⚡</span>
-                          <span style={{color:"white", fontWeight:800, fontSize:14}}>Action Items</span>
+                          <span style={{color:skin?.insights ? skin.insights.ink(T) : "white", fontWeight:800, fontSize:14}}>Action Items</span>
                           <span style={{background:T.accent, color:"white", borderRadius:10, padding:"1px 8px", fontSize:10, fontWeight:700, marginLeft:4}}>{insight.actions.length}</span>
                         </div>
                         {[...insight.actions].sort((a,b) => a.priority - b.priority).map((action, i) => (
@@ -10655,7 +10656,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             <div style={{flex:1, minWidth:0}}>
                               <div style={{fontWeight:700, fontSize:13, color:T.text, marginBottom:3, display:"flex", alignItems:"center", gap:8, flexWrap:"wrap"}}>
                                 {action.action}
-                                {action.weather && <span style={{fontSize:10, fontWeight:800, padding:"2px 7px", borderRadius:5, background:"#E4EFFB", color:"#1D4F86", letterSpacing:"0.04em"}}>WEATHER</span>}
+                                {action.weather && <span style={{fontSize:10, fontWeight:800, padding:"2px 7px", borderRadius:5, background:skin?.insights ? skin.insights.faint(T) : "#E4EFFB", color:skin?.insights ? skin.insights.ink(T) : "#1D4F86", letterSpacing:"0.04em"}}>WEATHER</span>}
                               </div>
                               <div style={{fontSize:11, color:T.sub, lineHeight:1.5}}>{action.why}</div>
                             </div>

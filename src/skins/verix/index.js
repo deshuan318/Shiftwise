@@ -8,6 +8,7 @@ import topBar from "./topbar.js";
 import VerixPage from "./VerixPage.jsx";
 import schedule from "./schedule.js";
 import coverage from "./coverage.js";
+import insights from "./insights.js";
 
 export default {
   id: "verix",
@@ -17,5 +18,6 @@ export default {
   topBar,
   schedule,
   coverage,
+  insights,
   // Next: Dashboard charts
 };
