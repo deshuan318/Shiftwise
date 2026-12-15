@@ -34,6 +34,7 @@ register it in `index.js`, and set `skin: "studio"` on its themes. App.jsx does 
 | Overview lower panels (chart, top items, hours, daily) | OverviewPanels | confirmed |
 | Top bar (logo, tabs, bell, weather, sign out) | topBar | confirmed |
 | Verix page (orb hero, chat, question dropdown) | VerixPage | built, waiting on your check |
+| Timesheet sub-tab (title, week picker, punch blocks by status, actual hours) | schedule | built, waiting on your check |
 | Schedule tab (title, controls, 4 tiles, week grid, labor cost row) | schedule | rebuilt to the dark mockup, waiting on your check |
 | Schedule grid   | ScheduleGrid  | not started |
 | Verix page      | VerixPage     | not started |

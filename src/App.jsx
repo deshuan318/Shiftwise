@@ -8715,12 +8715,18 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
   return (
     <div>
 
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginBottom:14}}>
+      <div className={skin?.schedule ? "ts-head" : undefined} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginBottom:14}}>
+      {skin?.schedule && <div className="sw-title" style={skin.schedule.title.wrap}>
+        <div style={skin.schedule.title.kicker(T)}>Timesheet</div>
+        <div style={skin.schedule.title.range(T)}>{tsWkLabel}</div>
+        <input type="date" aria-label="Choose a week" value={tsWeekStart} onChange={e=>setTsWeekStart(getSunday(e.target.value))}
+          style={{opacity:0,position:"absolute",inset:0,cursor:"pointer",width:"100%",height:"100%"}}/>
+      </div>}
       {/* Week picker — matches Schedule tab's Prev / range / calendar / Next pattern */}
       <div className="sw-datebar" style={{display:"inline-flex",alignItems:"center",gap:6,flexWrap:"wrap",background:T.muted,border:`1px solid ${T.border}`,borderRadius:12,padding:4,boxShadow:"inset 0 1px 0 rgba(255,255,255,0.6)"}}>
         <button onClick={()=>setTsWeekStart(getSunday(addDays(tsWeekStart,-7)))}
           style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,width:34,height:36,fontSize:16,cursor:"pointer",color:T.sub,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,flexShrink:0}}>‹</button>
-        <div style={{display:"flex",alignItems:"center",borderRadius:9,overflow:"hidden",border:`2px solid ${T.accent}`,boxShadow:`0 0 0 2px ${T.accent}28`}}>
+        <div className="sw-dpick" style={{display:"flex",alignItems:"center",borderRadius:9,overflow:"hidden",border:`2px solid ${T.accent}`,boxShadow:`0 0 0 2px ${T.accent}28`}}>
           <div style={{background:T.accent,color:"white",padding:"8px 16px",fontWeight:700,fontSize:12,whiteSpace:"nowrap",display:"flex",alignItems:"center",justifyContent:"center",gap:6,minWidth:170,boxSizing:"border-box",fontVariantNumeric:"tabular-nums"}}>
             <span style={{fontSize:10}}>●</span>
             {tsWkLabel}
@@ -8742,13 +8748,13 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           {pendingFlags>0&&<span style={{background:"#C0392B",color:"white",borderRadius:10,padding:"3px 10px",fontSize:11,fontWeight:700,whiteSpace:"nowrap"}}>{pendingFlags} flag{pendingFlags!==1?"s":""} pending</span>}
           {/* Approved summary pill */}
           {totalApprovedHrs>0&&(
-            <div style={{background:T.surface,borderRadius:T.radius,padding:"8px 14px",fontSize:12,border:`1px solid ${T.border}`,display:"flex",gap:12,alignItems:"center"}}>
-              <span><span style={{color:"#4CAF7D",fontWeight:700}}>{totalApprovedHrs.toFixed(1)}h</span> <span style={{color:T.sub}}>approved</span></span>
+            <div className="ts-sum" style={{background:T.surface,borderRadius:T.radius,padding:"8px 14px",fontSize:12,border:`1px solid ${T.border}`,display:"flex",gap:12,alignItems:"center"}}>
+              <span><span style={{color:skin?.schedule ? skin.schedule.good(T) : "#4CAF7D",fontWeight:700}}>{totalApprovedHrs.toFixed(1)}h</span> <span style={{color:T.sub}}>approved</span></span>
               <span><span style={{color:T.accent,fontWeight:700}}>${totalApprovedPay.toFixed(0)}</span> <span style={{color:T.sub}}>est.</span></span>
             </div>
           )}
           {/* Approve All — bulk approves clean punches (both clock-in and clock-out, no flags) */}
-          <button onClick={async ()=>{
+          <button className="ts-approve" onClick={async ()=>{
             const updates = {};
             employees.forEach(emp => {
               tsWkDates.forEach(dateStr => {
@@ -8782,11 +8788,11 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           }} style={{background:UI.goodBg,color:"#2D6A4F",border:"1px solid #2D6A4F30",borderRadius:9,padding:"8px 14px",fontWeight:700,fontSize:12,cursor:"pointer",whiteSpace:"nowrap"}}>
             ✓ Approve All Clean
           </button>
-          <button onClick={()=>exportTimesheetCSV(tsWkDates, tsWkLabel)}
+          <button className="sw-ghost" onClick={()=>exportTimesheetCSV(tsWkDates, tsWkLabel)}
             style={{background:T.muted,color:T.text,border:`1px solid ${T.border}`,borderRadius:9,padding:"8px 14px",fontWeight:700,fontSize:12,cursor:"pointer"}}>
             Export CSV ↓
           </button>
-          <button onClick={lockAndSave}
+          <button className="sw-pub" onClick={lockAndSave}
             style={{background:T.accent,color:"white",border:"none",borderRadius:9,padding:"8px 16px",fontWeight:700,fontSize:12,cursor:"pointer"}}>
             🔒 Lock & Save
           </button>
@@ -8794,26 +8800,26 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       </div>
 
       {/* Grid — styled to match the Schedule tab's weekly grid */}
-      <div className="grid-scroll" style={{borderRadius:T.radius,boxShadow:T.shadowMd,marginBottom:14}}>
-        <table className="sched-table" style={{borderCollapse:"collapse",width:"100%",background:T.surface,minWidth:760,tableLayout:"fixed"}}>
+      <div className="grid-scroll" style={{borderRadius:T.radius,boxShadow:T.shadowMd,marginBottom:14,...(skin?.schedule ? skin.schedule.wrap(T) : null)}}>
+        <table className="sched-table" style={skin?.schedule ? skin.schedule.table() : {borderCollapse:"collapse",width:"100%",background:T.surface,minWidth:760,tableLayout:"fixed"}}>
           <colgroup>
             <col style={{width:200}}/>{DAYS.map(d=><col key={d}/>)}<col style={{width:90}}/>
           </colgroup>
           <thead>
-            <tr style={{background:T.dark}}>
-              <th style={{padding:"13px 16px",textAlign:"left",color:"#777",fontSize:11,fontWeight:700,letterSpacing:"0.08em"}}>EMPLOYEE</th>
+            <tr style={{background:skin?.schedule ? "transparent" : T.dark}}>
+              <th style={skin?.schedule ? skin.schedule.thEmp(T) : {padding:"13px 16px",textAlign:"left",color:"#777",fontSize:11,fontWeight:700,letterSpacing:"0.08em"}}>{skin?.schedule ? "" : "EMPLOYEE"}</th>
               {tsWkDates.map((dateStr,i)=>{
                 const dayTotal = employees.reduce((s,emp)=>s+calcActualHours(getDayPunches(emp.id,dateStr)),0);
                 const isToday = dateStr === demoToday;
                 return (
-                  <th key={dateStr} style={{padding:"12px 6px",textAlign:"center",color:"white",fontSize:13,fontWeight:700,background:isToday?T.accent:"transparent",borderRadius:isToday?"8px 8px 0 0":0}}>
-                    <div>{DAYS[i]}</div>
-                    <div style={{fontSize:10,color:isToday?"rgba(255,255,255,0.85)":"#777",fontWeight:isToday?700:400,marginTop:2}}>{isToday?"Today":dl(new Date(dateStr+"T00:00:00"))}</div>
-                    {dayTotal>0&&<div style={{fontSize:10,color:isToday?"white":T.accent,fontWeight:700,marginTop:2}}>{parseFloat(dayTotal.toFixed(1))}h</div>}
+                  <th key={dateStr} style={skin?.schedule ? skin.schedule.th(T,isToday) : {padding:"12px 6px",textAlign:"center",color:"white",fontSize:13,fontWeight:700,background:isToday?T.accent:"transparent",borderRadius:isToday?"8px 8px 0 0":0}}>
+                    <div style={skin?.schedule ? skin.schedule.dayName(T,isToday) : undefined}>{DAYS[i]}</div>
+                    <div style={skin?.schedule ? skin.schedule.dayNum(T,isToday) : {fontSize:10,color:isToday?"rgba(255,255,255,0.85)":"#777",fontWeight:isToday?700:400,marginTop:2}}>{skin?.schedule ? new Date(dateStr+"T00:00:00").getDate() : (isToday?"Today":dl(new Date(dateStr+"T00:00:00")))}{skin?.schedule && isToday && <span aria-hidden="true" style={skin.schedule.dot}/>}</div>
+                    {dayTotal>0&&<div style={skin?.schedule ? skin.schedule.dayH(T) : {fontSize:10,color:isToday?"white":T.accent,fontWeight:700,marginTop:2}}>{parseFloat(dayTotal.toFixed(1))}h</div>}
                   </th>
                 );
               })}
-              <th style={{padding:"12px 8px",textAlign:"center",color:T.accent,fontSize:11,fontWeight:700,letterSpacing:"0.06em"}}>ACTUAL</th>
+              <th style={skin?.schedule ? skin.schedule.thHrs(T) : {padding:"12px 8px",textAlign:"center",color:T.accent,fontSize:11,fontWeight:700,letterSpacing:"0.06em"}}>ACTUAL</th>
             </tr>
           </thead>
           <tbody>
@@ -8831,10 +8837,10 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 <tr key={emp.id} style={skin?.schedule ? skin.schedule.row(T,ei) : {borderBottom:`1px solid ${T.border}`,background:ei%2===0?T.surface:"#FDFCFA"}}>
                   <td className="emp-name-cell" style={{padding:"10px 14px",verticalAlign:"middle",minWidth:180,maxWidth:220}}>
                     <div style={{display:"flex",alignItems:"center",gap:10}}>
-                      <div style={{width:34,height:34,borderRadius:"50%",background:emp.color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:13,flexShrink:0}}>{emp.name?emp.name[0].toUpperCase():"?"}</div>
+                      <div style={skin?.schedule ? skin.schedule.avatar(T,emp.color) : {width:34,height:34,borderRadius:"50%",background:emp.color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:13,flexShrink:0}}>{skin?.schedule ? skin.schedule.initials(emp.name) : (emp.name?emp.name[0].toUpperCase():"?")}</div>
                       <div style={{minWidth:0}}>
-                        <div style={{fontWeight:700,fontSize:13,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",color:T.text}}>{emp.name||"New"}</div>
-                        {emp.role&&<div style={{fontSize:11,color:T.sub,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",marginTop:1}}>{emp.role}</div>}
+                        <div style={{fontWeight:skin?.schedule?600:700,fontSize:skin?.schedule?16:13,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",color:T.text}}>{emp.name||"New"}</div>
+                        {emp.role&&!skin?.schedule&&<div style={{fontSize:11,color:T.sub,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",marginTop:1}}>{emp.role}</div>}
                       </div>
                     </div>
                   </td>
@@ -8860,15 +8866,15 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       <td key={dateStr} style={{padding:"6px 6px",textAlign:"center",verticalAlign:"middle"}}>
                         {hasPunch ? (
                           <div className="shift-badge" onClick={open} title={topFlag?`Flag: ${flagLabel}`:"Review punch"}
-                            style={{...boxBase,background:emp.color,color:"white",padding:"8px 6px",fontSize:11,lineHeight:1.4,opacity:status==="rejected"?0.55:1,boxShadow:flagColor?`0 0 0 2.5px ${flagColor}`:"none"}}>
-                            {chip&&<div style={{background:"rgba(255,255,255,0.22)",borderRadius:4,padding:"2px 6px",fontSize:9,fontWeight:800,marginBottom:4,letterSpacing:"0.05em",whiteSpace:"nowrap",maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis"}}>{chip}</div>}
+                            style={{...boxBase,...(skin?.schedule ? skin.schedule.tsPunch(T,status,flagColor,onClock) : {background:emp.color,color:"white",padding:"8px 6px",fontSize:11,lineHeight:1.4,opacity:status==="rejected"?0.55:1,boxShadow:flagColor?`0 0 0 2.5px ${flagColor}`:"none"})}}>
+                            {chip&&<div style={skin?.schedule ? skin.schedule.tsChip(T,status,onClock) : {background:"rgba(255,255,255,0.22)",borderRadius:4,padding:"2px 6px",fontSize:9,fontWeight:800,marginBottom:4,letterSpacing:"0.05em",whiteSpace:"nowrap",maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis"}}>{chip}</div>}
                             {inP&&<div style={{fontWeight:800,fontSize:12}}>{t(inP.time)}</div>}
                             <div style={{opacity:0.85,fontSize:11}}>–{outP?t(outP.time):onClock?"now":"no out"}</div>
                             {actual>0&&<div style={{fontWeight:800,fontSize:13,marginTop:3}}>{parseFloat(actual.toFixed(1))}h</div>}
                           </div>
                         ) : shift && dateStr < demoToday ? (
                           <div onClick={open} title="Scheduled but no punch — tap to fix"
-                            style={{...boxBase,border:"1.5px dashed #E8A93A",background:UI.warnBg,color:"#9A6510",fontSize:10,fontWeight:800,letterSpacing:"0.03em"}}>
+                            style={{...boxBase,border:"1.5px dashed #E8A93A",background:UI.warnBg,color:skin?.schedule ? skin.schedule.warn(T) : "#9A6510",fontSize:10,fontWeight:800,letterSpacing:"0.03em"}}>
                             <div>MISSING</div><div>PUNCH</div>
                           </div>
                         ) : shift ? (
@@ -8887,10 +8893,10 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   })}
                   <td style={{padding:"12px 8px",textAlign:"center",verticalAlign:"middle"}}>
                     {totalActual>0||totalSched>0 ? <>
-                      <div style={{fontWeight:800,fontSize:15,color:totalActual>40?"#C0392B":T.text}}>{parseFloat(totalActual.toFixed(1))}h</div>
+                      <div style={{fontWeight:800,fontSize:15,color:totalActual>40?(skin?.schedule ? skin.schedule.warn(T) : "#C0392B"):T.text}}>{parseFloat(totalActual.toFixed(1))}h</div>
                       {totalSched>0&&<div style={{fontSize:10,color:T.sub,fontWeight:600,marginTop:1}}>/{totalSched}h sched</div>}
                       {totalPay>0&&<div style={{fontSize:11,color:T.accent,fontWeight:700,marginTop:2}}>${totalPay.toFixed(0)}</div>}
-                      {totalActual>40&&<div style={{fontSize:9,color:UI.bad,fontWeight:700,marginTop:2}}>OT</div>}
+                      {totalActual>40&&<div style={{fontSize:9,color:skin?.schedule ? skin.schedule.warn(T) : UI.bad,fontWeight:skin?.schedule ? 800 : 700,marginTop:2}}>{skin?.schedule ? "OVERTIME" : "OT"}</div>}
                     </> : <span style={{color:T.border,fontSize:11}}>—</span>}
                   </td>
                 </tr>
@@ -8898,8 +8904,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             })}
           </tbody>
           <tfoot>
-            <tr style={{background:T.dark}}>
-              <td style={{padding:"13px 16px",color:"#777",fontWeight:700,fontSize:11,letterSpacing:"0.06em"}}>TOTALS</td>
+            <tr style={{background:skin?.schedule ? "transparent" : T.dark}}>
+              <td style={{padding:"13px 16px",color:skin?.schedule ? skin.schedule.thEmp(T).color : "#777",fontWeight:700,fontSize:11,letterSpacing:"0.06em"}}>TOTALS</td>
               {tsWkDates.map(dateStr=>{
                 const dh = employees.reduce((s,e)=>s+calcActualHours(getDayPunches(e.id,dateStr)),0);
                 const dpay = employees.reduce((s,e)=>s+calcActualHours(getDayPunches(e.id,dateStr))*(parseFloat(e.hourlyRate)||0),0);

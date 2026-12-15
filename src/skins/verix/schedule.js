@@ -34,6 +34,11 @@ export default {
       .vsch .vsch-x{opacity:0;transition:opacity .12s}
       .vsch .vsch-sh:hover .vsch-x,.vsch .vsch-x:focus{opacity:1}
       @media (hover:none){.vsch .vsch-x{opacity:.85}}
+      .vsch .ts-head{justify-content:flex-start !important;gap:10px !important;padding-bottom:6px}
+      .vsch .ts-head > .sw-title{margin-right:auto}
+      .vsch .ts-sum{background:transparent !important;border:1px solid ${k.mode === "dark" ? "rgba(247,244,238,.14)" : "rgba(28,43,34,.16)"} !important;border-radius:999px !important;padding:9px 16px !important}
+      .vsch .ts-approve{background:transparent !important;color:${k.good} !important;border:1px solid ${k.good}77 !important;border-radius:999px !important;height:42px !important;padding:0 18px !important;font-size:13.5px !important}
+      .vsch .ts-approve:hover{background:${k.faint} !important}
       @media (prefers-reduced-motion:reduce){.vsch *{transition:none !important}}`;
   },
   subTab(T, on) {
@@ -89,6 +94,16 @@ export default {
     return { track: { height: 4, borderRadius: 2, background: k.faint, margin: "7px 8px 6px", overflow: "hidden" },
              fill: { height: "100%", width: Math.max(0, Math.min(100, pct)) + "%", borderRadius: 2, background: low ? k.warn : k.lineStroke } }; },
   perHr(T, low) { const k = tok(T); return { fontSize: 12.5, fontWeight: low ? 700 : 500, color: low ? k.warn : k.sub, fontVariantNumeric: "tabular-nums" }; },
+  good(T) { return tok(T).good; },
+  statusColor(T, status, onClock) { const d = tok(T).mode === "dark";
+    if (onClock || status === "approved") return d ? "#6EE7B7" : "#157A47";
+    if (status === "reviewed") return d ? "#7FB2FF" : "#1D5FD0";
+    if (status === "rejected") return d ? "#F87171" : "#B42318";
+    return tok(T).warn; },
+  tsPunch(T, status, flagColor, onClock) { const k = tok(T), c = this.statusColor(T, status, onClock);
+    return { background: tint(c, k.mode === "dark" ? "1F" : "1A"), color: k.ink, borderRadius: 10, padding: "8px 8px 8px 12px", fontSize: 11, lineHeight: 1.4,
+      opacity: status === "rejected" ? 0.6 : 1, boxShadow: `inset 4px 0 0 ${c}` + (flagColor ? `, 0 0 0 1.5px ${flagColor}` : "") }; },
+  tsChip(T, status, onClock) { return { fontSize: 10, fontWeight: 800, letterSpacing: "0.07em", color: this.statusColor(T, status, onClock), marginBottom: 3, whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" }; },
   warn(T) { return tok(T).warn; },
   legend(T) { return { display: "flex", gap: 20, flexWrap: "wrap", padding: "12px 4px 0", fontSize: 12.5, color: tok(T).sub, fontWeight: 600 }; },
 };
