@@ -1,10 +1,11 @@
 // VerixTab.jsx — the Verix chat page. Self-contained: takes the theme and two functions from App.jsx.
 // Answers come from the deterministic question bank. Typed questions arrive with the live function later.
 import { useState, useEffect, useRef } from "react";
+import { getSkin } from "./skins/index.js";
 
 const AMBER = "#E0A838";
 
-export default function VerixTab({ T, loadChips, askChip, monthlyCount, logTyped }) {
+function VerixTabLegacy({ T, loadChips, askChip, monthlyCount, logTyped }) {
   const [chips, setChips] = useState(null);       // null = loading, [] = none
   const [msgs, setMsgs] = useState([]);           // { role: "you"|"verix", text, tag? }
   const [thinking, setThinking] = useState(false);
@@ -178,4 +179,10 @@ export default function VerixTab({ T, loadChips, askChip, monthlyCount, logTyped
       </div>
     </div>
   );
+}
+
+// Skin switch: themes with a skin that has a VerixPage use it, everyone else keeps the original page.
+export default function VerixTab(props) {
+  const skin = getSkin(props.T);
+  return skin?.VerixPage ? <skin.VerixPage {...props} /> : <VerixTabLegacy {...props} />;
 }

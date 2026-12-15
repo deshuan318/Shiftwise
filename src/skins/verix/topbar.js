@@ -16,6 +16,8 @@ export default {
       .vtop .top-stats button:hover{background:${d ? "rgba(247,244,238,0.12)" : "rgba(28,43,34,0.09)"} !important}
       ${d ? "" : `.vtop .top-stats svg[stroke="#FFFFFF"]{stroke:#1C2B22}`}
       .vtop .nav-tab-btn:hover{color:${k.ink} !important}
+      .vtop .nav-tab-btn:focus{outline:none}
+      .vtop .nav-tab-btn:focus-visible{outline:2px solid #22C55E;outline-offset:2px}
       .vtop .biz-input{color:${k.ink} !important}
       .vtop .biz-input:focus{box-shadow:0 0 0 2px rgba(34,197,94,.45);border-radius:8px}
       @media (prefers-reduced-motion:reduce){.vtop *{transition:none !important}}`;

@@ -64,14 +64,14 @@ export function Seg({ k, items, on, onChange, label }) {
   );
 }
 
-export function Orb({ size = 160 }) {
+export function Orb({ size = 160, fast = false }) {
   return (
     <div style={{ position: "relative", width: size, height: size, margin: "0 auto" }}>
       <style>{`.vkx-orb{animation:vkxorb 7s ease-in-out infinite}.vkx-halo{animation:vkxhalo 7s ease-in-out infinite}
       @keyframes vkxorb{50%{transform:scale(1.04)}}@keyframes vkxhalo{50%{opacity:.72;transform:scale(1.08)}}
       @media (prefers-reduced-motion:reduce){.vkx-orb,.vkx-halo{animation:none}}`}</style>
-      <div className="vkx-halo" style={{ position: "absolute", inset: -size * 0.7, background: "radial-gradient(closest-side, rgba(34,197,94,.34) 0%, rgba(110,231,183,.13) 45%, rgba(110,231,183,0) 100%)" }} />
-      <div className="vkx-orb" style={{ position: "absolute", inset: 0, borderRadius: "50%", background: "radial-gradient(circle at 36% 30%, #D5FBE8 0%, #6EE7B7 18%, #22C55E 46%, #0B5A33 82%, #06331D 100%)", boxShadow: "0 0 0 1px rgba(110,231,183,.35), 0 0 60px rgba(34,197,94,.45)" }} />
+      <div className="vkx-halo" style={{ ...(fast ? { animationDuration: "2.4s" } : null), position: "absolute", inset: -size * 0.7, background: "radial-gradient(closest-side, rgba(34,197,94,.34) 0%, rgba(110,231,183,.13) 45%, rgba(110,231,183,0) 100%)" }} />
+      <div className="vkx-orb" style={{ ...(fast ? { animationDuration: "2.4s" } : null), position: "absolute", inset: 0, borderRadius: "50%", background: "radial-gradient(circle at 36% 30%, #D5FBE8 0%, #6EE7B7 18%, #22C55E 46%, #0B5A33 82%, #06331D 100%)", boxShadow: "0 0 0 1px rgba(110,231,183,.35), 0 0 60px rgba(34,197,94,.45)" }} />
       <div style={{ position: "absolute", left: "20%", top: "12%", width: "34%", height: "22%", borderRadius: "50%", background: "radial-gradient(closest-side, rgba(255,255,255,.7), rgba(255,255,255,0))", transform: "rotate(-28deg)" }} />
     </div>
   );

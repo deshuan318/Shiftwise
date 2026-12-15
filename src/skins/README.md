@@ -32,7 +32,8 @@ register it in `index.js`, and set `skin: "studio"` on its themes. App.jsx does 
 |-----------------|---------------|--------|
 | Overview top metrics | OverviewKpis | confirmed |
 | Overview lower panels (chart, top items, hours, daily) | OverviewPanels | confirmed |
-| Top bar (logo, tabs, bell, weather, sign out) | topBar | built, waiting on your check |
+| Top bar (logo, tabs, bell, weather, sign out) | topBar | confirmed |
+| Verix page (orb hero, chat, question dropdown) | VerixPage | built, waiting on your check |
 | Schedule grid   | ScheduleGrid  | not started |
 | Verix page      | VerixPage     | not started |
 | Dashboard charts and lower panels | -  | not started |
