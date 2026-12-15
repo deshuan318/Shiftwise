@@ -15,7 +15,11 @@ const UI = {
   ink: "#1C2B22", sub: "#5E6B63", line: "#E6E8E4", panel: "#F7F8F6",
   pastels: ["#E4EFFB", "#ECEAFB", "#E4F3EC", "#F7EFE2"],
   up: "#1F6B48", down: "#A93226",
+  card:"#FFFFFF", soft:"#F7F7F5", track:"#E8E6E1", text:"#1C1C1C", heading:"#1B4332",
+  bad:"#C0392B", badText:"#991B1B", badBg:"#FDECEA", warnBg:"#FEF3E2", goodBg:"#E8F4EE", infoBg:"#EBF5FF", seg:"rgba(255,255,255,0.7)",
+  tones:{ good:{bg:"#EAF3DE",lab:"#3B6D11",num:"#173404"}, warn:{bg:"#FAEEDA",lab:"#854F0B",num:"#412402"}, bad:{bg:"#FCEBEB",lab:"#A32D2D",num:"#501313"} },
 };
+const UI_DEFAULT = { ...UI };
 
 // Preset color palette for widget styling — kept small and on-theme
 const WIDGET_COLORS = [
@@ -534,6 +538,43 @@ const THEMES = {
     accent:"#E8623A", muted:"#F0EDE8", border:"#E4E0DA",
     text:"#1C1C1C", sub:"#7A7672", radius:14,
     shadow:"0 1px 6px rgba(0,0,0,0.07)", shadowMd:"0 4px 16px rgba(0,0,0,0.10)",
+  },
+  verix_dark: {
+    id:"verix_dark", name:"Verix Dark", tagline:"Near-black + Emerald",
+    desc:"Cinematic and focused. Light is kept for key numbers and Verix.",
+    preview: { bg:"#050A07", accent:"#22C55E", dark:"#1C2B22" },
+    bg:"#050A07", surface:"#0D1711", dark:"#1C2B22",
+    accent:"#22C55E", muted:"#16241B", border:"rgba(247,244,238,0.10)",
+    text:"#F7F4EE", sub:"#A9B3AB", radius:18, orb:true,
+    bgImage:"radial-gradient(900px 520px at 85% -10%, rgba(34,197,94,0.10), rgba(34,197,94,0) 70%)",
+    shadow:"inset 0 1px 0 rgba(247,244,238,0.08), 0 8px 24px rgba(0,0,0,0.45)", shadowMd:"inset 0 1px 0 rgba(247,244,238,0.09), 0 14px 36px rgba(0,0,0,0.55)",
+    ui:{ ink:"#F7F4EE", sub:"#A9B3AB", line:"rgba(247,244,238,0.10)", panel:"#0D1711", card:"#0D1711", soft:"#101C15", track:"#243329",
+      text:"#F7F4EE", heading:"#6EE7B7", up:"#6EE7B7", down:"#F08A7E", bad:"#F08A7E", badText:"#F5A39A",
+      badBg:"rgba(240,138,126,0.14)", warnBg:"rgba(242,184,102,0.14)", goodBg:"rgba(34,197,94,0.14)", infoBg:"rgba(110,168,232,0.14)", seg:"rgba(247,244,238,0.08)",
+      pastels:["#14241B","#16241C","#132A1D","#1D2517"],
+      tones:{ good:{bg:"rgba(34,197,94,0.12)",lab:"#6EE7B7",num:"#F7F4EE",glow:"radial-gradient(260px 150px at 100% 115%, rgba(34,197,94,0.30), rgba(34,197,94,0) 70%)"},
+              warn:{bg:"rgba(242,184,102,0.12)",lab:"#F2B866",num:"#F7F4EE",glow:"radial-gradient(260px 150px at 100% 115%, rgba(242,184,102,0.22), rgba(242,184,102,0) 70%)"},
+              bad:{bg:"rgba(240,138,126,0.13)",lab:"#F5A39A",num:"#F7F4EE",glow:"radial-gradient(260px 150px at 100% 115%, rgba(240,138,126,0.24), rgba(240,138,126,0) 70%)"} } },
+    cpal:{ blue:"#14241B", lav:"#16241C", mint:"#16301F", sand:"#1D2517", panel:"#0D1711", ink:"#F7F4EE", sub:"#A9B3AB", line:"rgba(247,244,238,0.10)" },
+    kpiGlow:"radial-gradient(420px 240px at 95% 115%, rgba(34,197,94,0.34), rgba(34,197,94,0) 70%)",
+    navCss:".bottom-nav{background:#0A120D !important;border-top:1px solid rgba(247,244,238,0.10) !important}.bottom-nav button{color:rgba(247,244,238,0.55) !important}.bottom-nav button.active{color:#22C55E !important}",
+  },
+  verix_light: {
+    id:"verix_light", name:"Verix Light", tagline:"Cream + Emerald",
+    desc:"The same look on a light canvas.",
+    preview: { bg:"#F7F4EE", accent:"#22C55E", dark:"#1C2B22" },
+    bg:"#F7F4EE", surface:"#FFFDF8", dark:"#1C2B22",
+    accent:"#157A47", muted:"#E9F2EA", border:"rgba(28,43,34,0.10)",
+    text:"#1C2B22", sub:"#5B6A5F", radius:18, orb:true,
+    bgImage:"radial-gradient(900px 520px at 85% -10%, rgba(34,197,94,0.12), rgba(34,197,94,0) 70%)",
+    shadow:"inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 20px rgba(28,43,34,0.08)", shadowMd:"0 12px 32px rgba(28,43,34,0.14)",
+    ui:{ card:"#FFFDF8", panel:"#FFFDF8", soft:"#F4F1EA", heading:"#1B4332",
+      pastels:["#E4F0E6","#EAF1E4","#E4F3EC","#F1EEDF"],
+      tones:{ good:{bg:"#E4F3E8",lab:"#157A47",num:"#0F3B25",glow:"radial-gradient(260px 150px at 100% 115%, rgba(34,197,94,0.28), rgba(34,197,94,0) 70%)"},
+              warn:{bg:"#F6EAD3",lab:"#8A4B1E",num:"#412402",glow:"radial-gradient(260px 150px at 100% 115%, rgba(232,169,58,0.28), rgba(232,169,58,0) 70%)"},
+              bad:{bg:"#F7E1DB",lab:"#A32D2D",num:"#501313",glow:"radial-gradient(260px 150px at 100% 115%, rgba(192,57,43,0.18), rgba(192,57,43,0) 70%)"} } },
+    cpal:{ blue:"#E4F0E6", lav:"#EAF1E4", mint:"#DDEFE2", sand:"#F1EEDF", panel:"#FFFDF8" },
+    kpiGlow:"radial-gradient(420px 240px at 95% 115%, rgba(34,197,94,0.30), rgba(34,197,94,0) 70%)",
   },
 };
 
@@ -1087,7 +1128,7 @@ function SetupFlow({ bizId, onComplete, initialStep, squareConnected, onConnectS
             {(()=>{
               const daysIn = m => new Date(2024, m, 0).getDate();
               const mk = (m, d) => `${String(m).padStart(2,"0")}-${String(Math.min(d, daysIn(m))).padStart(2,"0")}`;
-              const sel = { appearance:"none", WebkitAppearance:"none", height:42, border:"1.5px solid #DAD7D0", borderRadius:9, background:"#FFFFFF", padding:"0 12px", fontSize:14, fontWeight:600, color:"#1A1A1A", fontFamily:"inherit", cursor:"pointer" };
+              const sel = { appearance:"none", WebkitAppearance:"none", height:42, border:`1.5px solid ${UI.line}`, borderRadius:9, background:UI.card, padding:"0 12px", fontSize:14, fontWeight:600, color:"#1A1A1A", fontFamily:"inherit", cursor:"pointer" };
               const pick = (val, setVal, label) => {
                 const m = Number(val.slice(0,2)), d = Number(val.slice(3));
                 return (
@@ -1104,7 +1145,7 @@ function SetupFlow({ bizId, onComplete, initialStep, squareConnected, onConnectS
               };
               return (
                 <div className="sw-fgroup" style={{marginTop:18}}>
-                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"14px 16px",border:"1.5px solid #E6E3DC",borderRadius:12,background:"#FFFFFF"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"14px 16px",border:`1.5px solid ${UI.line}`,borderRadius:12,background:UI.card}}>
                     <div>
                       <div style={{fontSize:14.5,fontWeight:800,color:"#1A1A1A"}}>Seasonal business?</div>
                       <div style={{fontSize:12.5,color:"#6B6B67",marginTop:2}}>Turn on if you close part of the year. Closed weeks won't drag down your numbers.</div>
@@ -1511,6 +1552,7 @@ export default function App() {
   });
   const [themeId,     setThemeId]     = useState(() => { try { const t = localStorage.getItem("sw_theme"); return t && THEMES[t] ? t : "fieldwork"; } catch { return "fieldwork"; } });
   const T = THEMES[themeId] || THEMES.fieldwork;
+  Object.assign(UI, UI_DEFAULT, T.ui || {});
   const [biz,         setBiz]         = useState("My Business");
   const [setupComplete, setSetupComplete] = useState(true);   // true = skip setup
   const [daysOpen,      setDaysOpen]      = useState([0,1,2,3,4,5,6]);
@@ -3667,7 +3709,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       ],
     },
     flags: {
-      label: "Flags & No-Shows", color: "#C0392B",
+      label: "Flags & No-Shows", color: UI.bad,
       fields: [
         { id:"total", label:"All Flags" },
         { id:"EARLY", label:"Clocked In Early" },
@@ -4312,7 +4354,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
         <CartesianGrid stroke={UI.line} vertical={false}/>
         <XAxis dataKey="label" stroke={UI.sub} fontSize={11} tickLine={false} axisLine={false} minTickGap={12}/>
         <YAxis stroke={UI.sub} fontSize={11} tickLine={false} axisLine={false} width={44}/>
-        <RTooltip formatter={v => fmtReportVal(v)} contentStyle={{fontSize:11.5,borderRadius:10,border:`1px solid ${UI.line}`,background:"#FFFFFF"}}/>
+        <RTooltip formatter={v => fmtReportVal(v)} contentStyle={{fontSize:11.5,borderRadius:10,border:`1px solid ${UI.line}`,background:UI.card}}/>
         {fieldKeys.length > 1 && <RLegend iconType="plainline" wrapperStyle={{fontSize:11,color:UI.sub}}/>}
       </>
     );
@@ -4724,7 +4766,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
   function renderWeatherDays(days) {
     const cond = { sunny:"Sunny", cloudy:"Cloudy", rainy:"Rain", storm:"Storms", snowy:"Snow" };
     const CALL = {
-      on:   d => ({ label:"On track", bg:"#E4F0E8", color:"#234733" }),
+      on:   d => ({ label:"On track", bg:"#E4F0E8", color:UI.heading }),
       cut:  d => ({ label:`Cut ~${d.diff}h`, bg:"#F3EBDA", color:"#6B5221" }),
       add:  d => ({ label:`Add ~${d.diff}h`, bg:"#E4EFFB", color:"#1D4F86" }),
       plan: d => ({ label:`Plan ~${d.suggested}h`, bg:"#E4EFFB", color:"#1D4F86" }),
@@ -4822,7 +4864,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
         })}
         <div style={{padding:"8px 16px", fontSize:10, color:T.sub}}>Shaded band = your {tgt}% target (±5) · bar scale 0–{scaleMax}%</div>
         {data.uncovered > 0 && (
-          <div style={{margin:"0 16px 10px", padding:"9px 12px", background:"#FEF3E2", borderRadius:9, fontSize:12, color:"#6E4A0E", lineHeight:1.5}}>
+          <div style={{margin:"0 16px 10px", padding:"9px 12px", background:UI.warnBg, borderRadius:9, fontSize:12, color:"#6E4A0E", lineHeight:1.5}}>
             <strong>${Math.round(data.uncovered).toLocaleString()} in sales with no one clocked in.</strong> Usually the owner covering a gap.
           </div>
         )}
@@ -5386,7 +5428,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     <div style={{fontWeight:700,fontSize:13,color:T.text}}>{e.name || "Unnamed"}</div>
                     <div style={{fontSize:11,color:T.sub}}>{e.role ? `${e.role} · ` : ""}Left {e.exitedAt ? dl(e.exitedAt) : "—"}</div>
                   </div>
-                  {due && <span style={{fontSize:10,fontWeight:700,color:"#9A6510",background:"#FEF3E2",borderRadius:6,padding:"3px 7px"}}>3 years — review</span>}
+                  {due && <span style={{fontSize:10,fontWeight:700,color:"#9A6510",background:UI.warnBg,borderRadius:6,padding:"3px 7px"}}>3 years — review</span>}
                   <span style={{color:T.sub,fontSize:16}}>›</span>
                 </button>
               );
@@ -5449,7 +5491,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 <Row label="Cost to replace their hours" value={`${fmtMoney(s.replaceWeekly || 0)} / week`}
                   sub={`${(s.avgWeeklyHours||0).toFixed(1)}h × $${(s.replaceRate||0).toFixed(2)}, ${s.rateBasis}`}/>
                 {s.gaps?.length > 0 && (
-                  <div style={{margin:"4px 16px 14px",padding:"10px 12px",background:"#FEF3E2",borderRadius:9,fontSize:12,color:"#6E4A0E",lineHeight:1.5}}>
+                  <div style={{margin:"4px 16px 14px",padding:"10px 12px",background:UI.warnBg,borderRadius:9,fontSize:12,color:"#6E4A0E",lineHeight:1.5}}>
                     <strong>Coverage gap:</strong> {s.gaps.map(g => `${g.day}: ${g.names.length ? `only ${g.names.join(", ")} ${g.names.length===1?"is":"are"} available` : "no one else is available"}`).join(" · ")}. Consider training or hiring before it comes up on the schedule.
                   </div>
                 )}
@@ -5469,7 +5511,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     <div style={{fontSize:11,color:T.sub,lineHeight:1.45,marginTop:-2}}>Deletes their name, PIN, and notes. Hours and pay stay as an anonymous former employee. Names already written in the audit log aren't changed.</div>
                   </>
                 )}
-                <button onClick={()=>deleteEmployeePermanently(emp)} style={{background:"#FDECEA",color:"#A93226",border:"none",borderRadius:10,padding:"13px 0",fontWeight:700,fontSize:13,cursor:"pointer"}}>Delete permanently</button>
+                <button onClick={()=>deleteEmployeePermanently(emp)} style={{background:UI.badBg,color:"#A93226",border:"none",borderRadius:10,padding:"13px 0",fontWeight:700,fontSize:13,cursor:"pointer"}}>Delete permanently</button>
                 <div style={{fontSize:11,color:T.sub,lineHeight:1.45,marginTop:-2}}>Removes everything, including hours and pay. You'll be warned if it's inside the 3-year window.</div>
               </div>
             </Card>
@@ -5754,7 +5796,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           </div>
 
           {!isTarget && !be.pctOk ? (
-            <div style={{background:"#FDECEA",color:"#A93226",borderRadius:9,padding:"10px 12px",fontSize:12}}>Your % of sales costs add up to 100% or more, so there's no break-even point. Check them below.</div>
+            <div style={{background:UI.badBg,color:"#A93226",borderRadius:9,padding:"10px 12px",fontSize:12}}>Your % of sales costs add up to 100% or more, so there's no break-even point. Check them below.</div>
           ) : (
             <>
               <div>
@@ -5953,7 +5995,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
     };
 
     // Styles for this page
-    const C = { blue:"#E4EFFB", lav:"#ECEAFB", mint:"#E4F3EC", sand:"#F7EFE2", panel:"#F7F8F6", ink:"#1C2B22", sub:"#5E6B63", line:"#E6E8E4" };
+    const C = { blue:"#E4EFFB", lav:"#ECEAFB", mint:"#E4F3EC", sand:"#F7EFE2", panel:"#F7F8F6", ink:"#1C2B22", sub:"#5E6B63", line:"#E6E8E4", ...(T.cpal || {}) };
     const panel = { background: C.panel, borderRadius: 18, padding: "16px 18px", border: `1px solid ${C.line}` };
     const panelTitle = { fontSize: 13.5, fontWeight: 800, color: C.ink, margin: 0 };
     // One header row height for every panel and KPI card, so titles, values
@@ -5961,11 +6003,11 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
     const panelHead = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, minHeight: 32, marginBottom: 12, flexWrap: "wrap" };
     const emptyState = { fontSize: 12.5, color: C.sub, minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", lineHeight: 1.5, padding: "0 12px" };
     const kpiHead = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, minHeight: 26 };
-    const kpi = bg => ({ background: bg, borderRadius: 18, padding: "16px 18px", minWidth: 0, display: "flex", flexDirection: "column", gap: 6 });
+    const kpi = bg => ({ background: bg, backgroundImage: (T.kpiGlow && bg === C.mint) ? T.kpiGlow : "none", borderRadius: 18, padding: "16px 18px", minWidth: 0, display: "flex", flexDirection: "column", gap: 6 });
     const kpiLabel = { fontSize: 12.5, fontWeight: 600, color: C.sub };
     const kpiValue = { fontSize: 26, fontWeight: 800, color: C.ink, lineHeight: 1.1 };
     const railTitle = { fontSize: 12.5, fontWeight: 800, color: C.ink, margin: "0 0 8px" };
-    const btnGhost = { background: "#FFFFFF", border: `1px solid ${C.line}`, borderRadius: 9, padding: "8px 12px", fontSize: 12, fontWeight: 700, color: C.ink, cursor: "pointer", minHeight: 36 };
+    const btnGhost = { background: UI.card, border: `1px solid ${C.line}`, borderRadius: 9, padding: "8px 12px", fontSize: 12, fontWeight: 700, color: C.ink, cursor: "pointer", minHeight: 36 };
     const deltaChip = (v, upGood = true) => {
       if (v == null) return null;
       const good = upGood ? v >= 0 : v < 0;
@@ -5996,7 +6038,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           </div>
 
           {seasonNow.seasonal && !seasonNow.open && (
-            <div role="status" style={{ background: "#F6EEE3", border: "1px solid #E8D6BD", borderRadius: 12, padding: "12px 16px", fontSize: 14, color: C.ink }}>
+            <div role="status" style={{ background: UI.warnBg, border: `1px solid ${UI.line}`, borderRadius: 12, padding: "12px 16px", fontSize: 14, color: C.ink }}>
               <strong>Closed for the season.</strong> Reopens {fmtLongDate(seasonNow.reopens)}.
             </div>
           )}
@@ -6032,7 +6074,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 <div style={kpi(C.lav)}>
                   <span style={{ ...kpiLabel, ...kpiHead }}>
                     Payroll this week
-                    <span role="group" aria-label="Projected or actual payroll" style={{ display: "flex", background: "rgba(255,255,255,0.7)", borderRadius: 999, padding: 2 }}>
+                    <span role="group" aria-label="Projected or actual payroll" style={{ display: "flex", background: UI.seg, borderRadius: 999, padding: 2 }}>
                       {["projected", "actual"].map(m => (
                         <button key={m} onClick={() => setPayrollMode(m)} aria-pressed={payrollMode === m}
                           style={{ border: "none", borderRadius: 999, padding: "3px 8px", fontSize: 10.5, lineHeight: 1.4, fontWeight: 700, cursor: "pointer", textTransform: "capitalize", background: payrollMode === m ? C.ink : "transparent", color: payrollMode === m ? "white" : C.sub }}>{m}</button>
@@ -6056,7 +6098,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             <div style={kpi(C.mint)}>
               <span style={{ ...kpiLabel, ...kpiHead }}>
                 Labor % of sales
-                <span role="group" aria-label="Actual or projected" style={{ display: "flex", background: "rgba(255,255,255,0.7)", borderRadius: 999, padding: 2 }}>
+                <span role="group" aria-label="Actual or projected" style={{ display: "flex", background: UI.seg, borderRadius: 999, padding: 2 }}>
                   {["actual", "projected"].map(m => (
                     <button key={m} onClick={() => setLaborPctMode(m)} aria-pressed={laborPctMode === m}
                       style={{ border: "none", borderRadius: 999, padding: "3px 8px", fontSize: 10.5, lineHeight: 1.4, fontWeight: 700, cursor: "pointer", textTransform: "capitalize", background: laborPctMode === m ? C.ink : "transparent", color: laborPctMode === m ? "white" : C.sub }}>{m}</button>
@@ -6222,8 +6264,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
   // Labor hours/$ = scheduled (eDayH × hourly rate), same as the Daily breakdown panel.
   function renderDailyDetail() {
     const ink = "#1C2B22", sub = "#5E6B63", line = "#E6E8E4", green = "#2F5A43", tan = "#CDB98F";
-    const card = { background: "#FFFFFF", borderRadius: 14, padding: 20, border: `1px solid ${line}`, boxSizing: "border-box" };
-    const ghost = { background: "#FFFFFF", border: `1px solid ${line}`, borderRadius: 9, padding: "8px 12px", fontSize: 12, fontWeight: 700, color: ink, cursor: "pointer", minHeight: 36, fontFamily: "inherit" };
+    const card = { background: UI.card, borderRadius: 14, padding: 20, border: `1px solid ${line}`, boxSizing: "border-box" };
+    const ghost = { background: UI.card, border: `1px solid ${line}`, borderRadius: 9, padding: "8px 12px", fontSize: 12, fontWeight: 700, color: ink, cursor: "pointer", minHeight: 36, fontFamily: "inherit" };
     const tgt = laborTargetPct || 30;
     const paySun = getSunday(demoToday);
     const dates = weekDatesFromSunday(payWeek).map(toInputDate);
@@ -6278,7 +6320,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
             Back to Overview
           </button>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "#F7F8F6", border: `1px solid ${line}`, borderRadius: 12, padding: 4 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: UI.soft, border: `1px solid ${line}`, borderRadius: 12, padding: 4 }}>
             <button aria-label="Previous week" onClick={() => { setPayWeek(getSunday(addDays(payWeek, -7))); setDdCashDay(null); setDdCashDraft(""); }} style={{ ...ghost, width: 40, padding: 0 }}>‹</button>
             <span style={{ fontSize: 12.5, fontWeight: 700, padding: "0 4px", whiteSpace: "nowrap", minWidth: 120, textAlign: "center" }}>{payWeek === paySun ? "This week" : wkLabel}</span>
             <button aria-label="Next week" onClick={() => { setPayWeek(getSunday(addDays(payWeek, 7))); setDdCashDay(null); setDdCashDraft(""); }} style={{ ...ghost, width: 40, padding: 0 }}>›</button>
@@ -6300,13 +6342,13 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             </section>
 
             {squareConnected && (
-              <section aria-label="Square connection" style={{ background: "#FFFFFF", border: `1px solid ${line}`, borderRadius: 999, padding: "4px 4px 4px 14px", display: "flex", alignItems: "center", gap: 8, minHeight: 44, boxSizing: "border-box" }}>
+              <section aria-label="Square connection" style={{ background: UI.card, border: `1px solid ${line}`, borderRadius: 999, padding: "4px 4px 4px 14px", display: "flex", alignItems: "center", gap: 8, minHeight: 44, boxSizing: "border-box" }}>
                 <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: "#2E7D57", flexShrink: 0 }} />
                 <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                   <strong>Square</strong> <span style={{ color: sub }}>{squareSyncing ? "· syncing…" : syncTxt ? `· synced ${syncTxt}` : "· connected"}</span>
                 </span>
                 <button aria-label="Sync Square now" onClick={handleSyncSquare} disabled={squareSyncing}
-                  style={{ width: 36, height: 36, border: `1px solid ${line}`, background: "#FFFFFF", borderRadius: "50%", cursor: squareSyncing ? "default" : "pointer", color: green, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: squareSyncing ? 0.5 : 1, padding: 0 }}>
+                  style={{ width: 36, height: 36, border: `1px solid ${line}`, background: UI.card, borderRadius: "50%", cursor: squareSyncing ? "default" : "pointer", color: green, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: squareSyncing ? 0.5 : 1, padding: 0 }}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/></svg>
                 </button>
               </section>
@@ -6316,7 +6358,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
               <div style={{ fontSize: 15, fontWeight: 700 }}>Add cash sales</div>
               <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, color: sub }}>Day
                 <select value={pick} onChange={e => { const k = parseInt(e.target.value, 10); setDdCashDay(k); setDdCashDraft(cashEntries[dates[k]] > 0 ? String(cashEntries[dates[k]]) : ""); }}
-                  style={{ minHeight: 44, padding: "0 12px", border: `1px solid ${line}`, borderRadius: 8, fontSize: 14, color: ink, background: "#FFFFFF", fontFamily: "inherit" }}>
+                  style={{ minHeight: 44, padding: "0 12px", border: `1px solid ${line}`, borderRadius: 8, fontSize: 14, color: ink, background: UI.card, fontFamily: "inherit" }}>
                   {dates.map((d, k) => <option key={d} value={k}>{DAYS[k]}, {dl(d)}</option>).reverse()}
                 </select>
               </label>
@@ -6339,7 +6381,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             <div style={{ overflowX: "auto" }}>
               <table style={{ width: "100%", minWidth: 760, borderCollapse: "collapse", fontSize: 13.5, fontVariantNumeric: "tabular-nums" }}>
                 <thead>
-                  <tr style={{ background: "#F2F0EA", textAlign: "left", fontSize: 11, letterSpacing: "0.06em", color: sub }}>
+                  <tr style={{ background: UI.track, textAlign: "left", fontSize: 11, letterSpacing: "0.06em", color: sub }}>
                     {["DAY","SQUARE","CASH","TOTAL","LABOR","LABOR HRS","LABOR %","REVENUE / LABOR HR"].map((h, k) => (
                       <th key={h} scope="col" style={{ padding: k === 0 ? "11px 20px" : k === 7 ? "11px 20px 11px 10px" : "11px 10px", fontWeight: 700 }}>{h}</th>
                     ))}
@@ -6350,7 +6392,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     const best = r.rate != null && r.rate === maxRate && rated.length > 1;
                     const low = r.rate != null && minRate != null && r.rate === minRate && minRate !== maxRate;
                     return (
-                      <tr key={r.date} style={{ borderBottom: "1px solid #ECE9E1", background: best ? "#EEF3EF" : "#FFFFFF", color: r.closed ? sub : ink }}>
+                      <tr key={r.date} style={{ borderBottom: `1px solid ${UI.line}`, background: best ? "#EEF3EF" : "#FFFFFF", color: r.closed ? sub : ink }}>
                         <th scope="row" style={{ padding: "13px 20px", textAlign: "left", fontWeight: 700 }}>{DAYS[r.i]}</th>
                         <td style={{ padding: "13px 10px" }}>{money(r.square)}</td>
                         <td style={{ padding: "13px 10px" }}>{money(r.cash)}</td>
@@ -6363,8 +6405,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                               <span style={{ fontWeight: 700, minWidth: 58 }}>{r2(r.rate)}</span>
                               <div style={{ height: 7, borderRadius: 4, width: Math.max(6, Math.round(r.rate / maxRate * 100)), background: low ? "#B89B5E" : "#3E6B52" }} />
-                              {best && <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 7px", borderRadius: 5, background: "#DCE8DF", color: "#234733" }}>Best</span>}
-                              {low && <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 7px", borderRadius: 5, background: "#F3EBDA", color: "#6B5221" }}>Lowest</span>}
+                              {best && <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 7px", borderRadius: 5, background: UI.goodBg, color: UI.heading }}>Best</span>}
+                              {low && <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 7px", borderRadius: 5, background: UI.warnBg, color: "#6B5221" }}>Lowest</span>}
                             </div>
                           )}
                         </td>
@@ -6725,7 +6767,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
         <RTooltip
           formatter={(v) => `$${Number(v).toFixed(0)}`}
           labelFormatter={(d) => dl(d)}
-          contentStyle={{ fontSize: 11, borderRadius: 10, border: `1px solid ${UI.line}`, background: "#FFFFFF" }}
+          contentStyle={{ fontSize: 11, borderRadius: 10, border: `1px solid ${UI.line}`, background: UI.card }}
         />
         {showLegend && <RLegend wrapperStyle={{ fontSize: 10 }} iconSize={8} />}
       </>
@@ -6772,7 +6814,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       if (!rw || rw.loading) {
         body = <div style={{fontSize:12,color:T.sub,textAlign:"center",padding:"24px 0"}}>Loading…</div>;
       } else if (rw.error) {
-        body = <div style={{fontSize:12,color:"#C0392B",textAlign:"center",padding:"20px 0"}}>Couldn't load this report.</div>;
+        body = <div style={{fontSize:12,color:UI.bad,textAlign:"center",padding:"20px 0"}}>Couldn't load this report.</div>;
       } else {
         const fieldKeys = fieldKeysFromConfig(def.sources);
         body = renderReportResult(rw.result.data, def.vizType, def.grouping, fieldKeys, rw.result.truncated);
@@ -6864,7 +6906,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
         onDragLeave={()=>setDragOverWidgetId(null)}
         onDrop={()=>handleWidgetDrop(config.id)}
         onDragEnd={()=>{ setDragWidgetId(null); setDragOverWidgetId(null); }}
-        style={{background:"#FFFFFF",border:`1px solid ${UI.line}`,borderRadius:14,padding:"12px 14px",position:"relative",gridColumn:`span ${config.grid_w||1}`,gridRow:`span ${config.grid_h||1}`,opacity:isDragging?0.4:1,outline:isDragOver?`2px dashed ${T.accent}`:"none",transition:"opacity 0.15s, outline 0.1s",cursor:"default"}}>
+        style={{background:UI.card,border:`1px solid ${UI.line}`,borderRadius:14,padding:"12px 14px",position:"relative",gridColumn:`span ${config.grid_w||1}`,gridRow:`span ${config.grid_h||1}`,opacity:isDragging?0.4:1,outline:isDragOver?`2px dashed ${T.accent}`:"none",transition:"opacity 0.15s, outline 0.1s",cursor:"default"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8,marginBottom:8}}>
           <div style={{display:"flex",alignItems:"flex-start",gap:6,flex:1,minWidth:0}}>
             <span title="Drag to reorder" style={{color:T.sub,fontSize:14,cursor:"grab",lineHeight:1.2,flexShrink:0,marginTop:1}}>⠿</span>
@@ -7492,8 +7534,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             .time-picker-grabber { display: none !important; }
           }
         `}</style>
-        <div onClick={e=>e.stopPropagation()} className="time-picker-sheet" style={{background:"white",borderRadius:"20px 20px 0 0",padding:"20px 20px calc(20px + env(safe-area-inset-bottom,0px))",width:"100%",maxWidth:500,boxShadow:"0 -12px 48px rgba(0,0,0,0.2)",borderTop:`4px solid ${emp.color}`}}>
-          <div className="time-picker-grabber" style={{width:36,height:4,borderRadius:2,background:"#E0DAD2",margin:"0 auto 16px"}}/>
+        <div onClick={e=>e.stopPropagation()} className="time-picker-sheet" style={{background:UI.card,borderRadius:"20px 20px 0 0",padding:"20px 20px calc(20px + env(safe-area-inset-bottom,0px))",width:"100%",maxWidth:500,boxShadow:"0 -12px 48px rgba(0,0,0,0.2)",borderTop:`4px solid ${emp.color}`}}>
+          <div className="time-picker-grabber" style={{width:36,height:4,borderRadius:2,background:UI.track,margin:"0 auto 16px"}}/>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:18}}>
             <div style={{display:"flex",alignItems:"center",gap:10}}>
               <div style={{width:38,height:38,borderRadius:"50%",background:emp.color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:15,flexShrink:0}}>
@@ -7581,7 +7623,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             })}
           </div>
           {draft.start&&draft.end&&!canSave&&(
-            <div style={{background:"#FEF3E2",border:"1px solid #F39C12",borderRadius:8,padding:"8px 12px",marginBottom:12,fontSize:12,color:"#E67E22",fontWeight:600}}>End time must be after start time</div>
+            <div style={{background:UI.warnBg,border:"1px solid #F39C12",borderRadius:8,padding:"8px 12px",marginBottom:12,fontSize:12,color:"#E67E22",fontWeight:600}}>End time must be after start time</div>
           )}
           <div style={{background:T.muted,borderRadius:10,padding:"10px 14px",marginBottom:14,display:"flex",justifyContent:"space-between",alignItems:"center",opacity:canSave?1:0,pointerEvents:canSave?"auto":"none",transition:"opacity 0.15s"}}>
               <div><div style={{fontSize:10,color:T.sub,marginBottom:2,textTransform:"uppercase",letterSpacing:"0.05em"}}>Hours</div>
@@ -7627,7 +7669,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             <label style={{fontSize:11,fontWeight:700,color:T.sub,display:"block",marginBottom:6,textTransform:"uppercase",letterSpacing:"0.05em"}}>Notes <span style={{fontWeight:400,textTransform:"none"}}>(optional)</span></label>
             <textarea value={draft.notes} onChange={e=>setDraft(d=>({...d,notes:e.target.value}))} rows={2}
               placeholder="e.g. Key holder, cover register from open..."
-              style={{width:"100%",border:`1.5px solid ${T.border}`,borderRadius:10,padding:"10px 12px",fontSize:13,outline:"none",resize:"none",fontFamily:"inherit",color:T.text,background:"white"}}/>
+              style={{width:"100%",border:`1.5px solid ${T.border}`,borderRadius:10,padding:"10px 12px",fontSize:13,outline:"none",resize:"none",fontFamily:"inherit",color:T.text,background:UI.card}}/>
           </div>
 
           {/* ── Apply to multiple days ── */}
@@ -7681,7 +7723,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             </div>
 
           <div style={{display:"grid",gridTemplateColumns:existing?"1fr 2fr":"1fr",gap:10}}>
-            {existing&&<button onClick={remove} style={{background:"#FDECEA",color:"#C0392B",border:"none",borderRadius:10,padding:"13px 0",fontSize:13,fontWeight:700,cursor:"pointer"}}>Remove</button>}
+            {existing&&<button onClick={remove} style={{background:UI.badBg,color:UI.bad,border:"none",borderRadius:10,padding:"13px 0",fontSize:13,fontWeight:700,cursor:"pointer"}}>Remove</button>}
             <button onClick={save} disabled={!canSave} style={{background:canSave?emp.color:"#DDD",color:canSave?"white":"#aaa",border:"none",borderRadius:10,padding:"13px 0",fontSize:14,fontWeight:700,cursor:canSave?"pointer":"not-allowed",transition:"background 0.15s"}}>
               {canSave ? ((draft.applyToDays||[]).length > 0 ? `Save + Apply to ${(draft.applyToDays||[]).length} day${(draft.applyToDays||[]).length!==1?"s":""}` : "Save Shift ✓") : "Select times to save"}
             </button>
@@ -7916,8 +7958,9 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
   }
 
   return (
-    <div style={{minHeight:"100vh",width:"100%",background:T.bg,color:T.text}}>
+    <div style={{minHeight:"100vh",width:"100%",background:T.bg,backgroundImage:T.bgImage||"none",backgroundAttachment:"fixed",color:T.text}}>
       <style>{CSS}</style>
+      {T.navCss && <style>{T.navCss}</style>}
 
         {/* TOP BAR */}
         <div style={{background:T.dark,position:"sticky",top:0,zIndex:400,borderBottom:"1px solid #2A2A2A"}}>
@@ -7986,7 +8029,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   setWeatherOpen(o => !o);
                 };
                 const lbl = {fontSize:12,fontWeight:700,letterSpacing:"0.06em",textTransform:"uppercase",color:T.sub};
-                const wet = themeId === "commander" ? "#7DB3E8" : "#2B5B8A";
+                const wet = (themeId === "commander" || themeId === "verix_dark") ? "#7DB3E8" : "#2B5B8A";
                 return (
                   <div style={{position:"relative"}}>
                     <button onClick={toggle} aria-expanded={weatherOpen} aria-label={`Weather: ${w.current.tempF} degrees${w.current.text?`, ${w.current.text}`:""}`}
@@ -8149,19 +8192,19 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           <div style={{fontSize:10,color:"#B7780F",marginBottom:4,fontStyle:"italic"}}>↳ {p.adjustmentReason}</div>
         )}
         {delOpen && (
-          <div style={{background:"#FDECEA",borderRadius:8,padding:"10px",marginBottom:4,border:"1px solid #C0392B22"}}>
-            <div style={{fontSize:10,fontWeight:700,color:"#C0392B",marginBottom:6,textTransform:"uppercase",letterSpacing:"0.05em"}}>Delete reason</div>
+          <div style={{background:UI.badBg,borderRadius:8,padding:"10px",marginBottom:4,border:"1px solid #C0392B22"}}>
+            <div style={{fontSize:10,fontWeight:700,color:UI.bad,marginBottom:6,textTransform:"uppercase",letterSpacing:"0.05em"}}>Delete reason</div>
             <select value={delReason} onChange={e=>setDelReason(e.target.value)}
-              style={{width:"100%",border:"1.5px solid #C0392B33",borderRadius:6,padding:"6px 8px",fontSize:12,fontWeight:700,background:"white",color:"#C0392B",marginBottom:6,outline:"none"}}>
+              style={{width:"100%",border:"1.5px solid #C0392B33",borderRadius:6,padding:"6px 8px",fontSize:12,fontWeight:700,background:UI.card,color:UI.bad,marginBottom:6,outline:"none"}}>
               {ADJUSTMENT_REASONS.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}
             </select>
             {delReason==="other" && (
               <input value={delNote} onChange={e=>setDelNote(e.target.value)} placeholder="Briefly describe why"
-                style={{width:"100%",border:"1.5px solid #C0392B33",borderRadius:6,padding:"6px 8px",fontSize:12,background:"white",color:"#333",marginBottom:6,outline:"none",boxSizing:"border-box"}}/>
+                style={{width:"100%",border:"1.5px solid #C0392B33",borderRadius:6,padding:"6px 8px",fontSize:12,background:UI.card,color:"#333",marginBottom:6,outline:"none",boxSizing:"border-box"}}/>
             )}
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
               <button onClick={()=>{setDelOpen(false);setDelNote("");}}
-                style={{background:"white",border:`1px solid ${T.border}`,borderRadius:6,padding:"6px 0",fontSize:12,fontWeight:700,cursor:"pointer",color:T.sub}}>Cancel</button>
+                style={{background:UI.card,border:`1px solid ${T.border}`,borderRadius:6,padding:"6px 0",fontSize:12,fontWeight:700,cursor:"pointer",color:T.sub}}>Cancel</button>
               <button onClick={confirmDelete} disabled={deleting}
                 style={{background:"#C0392B",border:"none",borderRadius:6,padding:"6px 0",fontSize:12,fontWeight:700,cursor:"pointer",color:"white",opacity:deleting?0.6:1}}>
                 {deleting?"Deleting…":"Confirm Delete"}
@@ -8441,7 +8484,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
     return (
       <div onClick={()=>setTsOpenCell(null)} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.55)",zIndex:1100,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-        <div onClick={e=>e.stopPropagation()} style={{background:"white",borderRadius:20,width:"100%",maxWidth:420,boxShadow:"0 20px 60px rgba(0,0,0,0.3)",overflow:"hidden",maxHeight:"90vh",overflowY:"auto"}}>
+        <div onClick={e=>e.stopPropagation()} style={{background:UI.card,borderRadius:20,width:"100%",maxWidth:420,boxShadow:"0 20px 60px rgba(0,0,0,0.3)",overflow:"hidden",maxHeight:"90vh",overflowY:"auto"}}>
 
           {/* Header */}
           <div style={{background:emp.color,padding:"13px 17px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0}}>
@@ -8477,7 +8520,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
             {/* Flags */}
             {flags.length>0&&(
-              <div style={{background:"#FEF3E2",borderRadius:10,padding:"10px 12px",border:"1px solid #E8A93A30"}}>
+              <div style={{background:UI.warnBg,borderRadius:10,padding:"10px 12px",border:"1px solid #E8A93A30"}}>
                 <div style={{fontSize:10,fontWeight:700,color:"#E67E22",textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:6}}>⚠ Flags</div>
                 <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
                   {flags.map((f,i)=>(
@@ -8543,7 +8586,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 const [ih,im]=editIn.split(":").map(Number), [oh,om]=editOut.split(":").map(Number);
                 const overnight = (oh*60+om) < (ih*60+im);
                 return overnight ? (
-                  <div style={{background:"#FEF3E2",border:"1px solid #E8A93A40",borderRadius:7,padding:"6px 10px",fontSize:11,color:"#B7780F",marginBottom:10,display:"flex",alignItems:"center",gap:6}}>
+                  <div style={{background:UI.warnBg,border:"1px solid #E8A93A40",borderRadius:7,padding:"6px 10px",fontSize:11,color:"#B7780F",marginBottom:10,display:"flex",alignItems:"center",gap:6}}>
                     <span>🌙</span> Overnight shift detected — clock-out will be saved on the following day
                   </div>
                 ) : null;
@@ -8647,7 +8690,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             }
             addAudit("Bulk Approved", `${Object.keys(updates).length} clean punches approved for week of ${tsWkLabel}`);
             showToast(`${Object.keys(updates).length} punches approved ✓`);
-          }} style={{background:"#EAF4EF",color:"#2D6A4F",border:"1px solid #2D6A4F30",borderRadius:9,padding:"8px 14px",fontWeight:700,fontSize:12,cursor:"pointer",whiteSpace:"nowrap"}}>
+          }} style={{background:UI.goodBg,color:"#2D6A4F",border:"1px solid #2D6A4F30",borderRadius:9,padding:"8px 14px",fontWeight:700,fontSize:12,cursor:"pointer",whiteSpace:"nowrap"}}>
             ✓ Approve All Clean
           </button>
           <button onClick={()=>exportTimesheetCSV(tsWkDates, tsWkLabel)}
@@ -8736,7 +8779,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           </div>
                         ) : shift && dateStr < demoToday ? (
                           <div onClick={open} title="Scheduled but no punch — tap to fix"
-                            style={{...boxBase,border:"1.5px dashed #E8A93A",background:"#FDF5E6",color:"#9A6510",fontSize:10,fontWeight:800,letterSpacing:"0.03em"}}>
+                            style={{...boxBase,border:"1.5px dashed #E8A93A",background:UI.warnBg,color:"#9A6510",fontSize:10,fontWeight:800,letterSpacing:"0.03em"}}>
                             <div>MISSING</div><div>PUNCH</div>
                           </div>
                         ) : shift ? (
@@ -8758,7 +8801,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       <div style={{fontWeight:800,fontSize:15,color:totalActual>40?"#C0392B":T.text}}>{parseFloat(totalActual.toFixed(1))}h</div>
                       {totalSched>0&&<div style={{fontSize:10,color:T.sub,fontWeight:600,marginTop:1}}>/{totalSched}h sched</div>}
                       {totalPay>0&&<div style={{fontSize:11,color:T.accent,fontWeight:700,marginTop:2}}>${totalPay.toFixed(0)}</div>}
-                      {totalActual>40&&<div style={{fontSize:9,color:"#C0392B",fontWeight:700,marginTop:2}}>OT</div>}
+                      {totalActual>40&&<div style={{fontSize:9,color:UI.bad,fontWeight:700,marginTop:2}}>OT</div>}
                     </> : <span style={{color:T.border,fontSize:11}}>—</span>}
                   </td>
                 </tr>
@@ -8776,7 +8819,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     {dh>0?<>
                       <div style={{color:T.accent,fontSize:13}}>{parseFloat(dh.toFixed(1))}h</div>
                       <div style={{color:"#4CAF7D",fontSize:11,fontWeight:700,marginTop:1}}>${dpay.toFixed(0)}</div>
-                    </>:<span style={{color:"#3A3A3A"}}>—</span>}
+                    </>:<span style={{color:UI.text}}>—</span>}
                   </td>
                 );
               })}
@@ -8818,7 +8861,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       exportTimesheetCSV(wkDates, snap.label, snap.employees, snap.reviewStatuses);
                     }} style={{background:T.accent,color:"white",border:"none",borderRadius:7,padding:"5px 12px",fontWeight:700,fontSize:11,cursor:"pointer"}}>Export CSV ↓</button>
                     <button onClick={()=>{ if(window.confirm("Delete this saved timesheet?")) { setTimesheetHistory(p=>p.filter(s=>s.id!==snap.id)); if (bizId) dbDelete(`timesheet_locks?id=eq.${snap.id}`).catch(e=>showError(friendlyError(e,"Couldn't delete that saved timesheet — try again."))); } }}
-                      style={{background:"#FDECEA",color:"#C0392B",border:"none",borderRadius:7,padding:"5px 10px",fontWeight:700,fontSize:11,cursor:"pointer"}}>Delete</button>
+                      style={{background:UI.badBg,color:UI.bad,border:"none",borderRadius:7,padding:"5px 10px",fontWeight:700,fontSize:11,cursor:"pointer"}}>Delete</button>
                   </div>
                 </div>
                 <div>
@@ -8984,16 +9027,11 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   const overtime = activeWeek ? employees.filter(e => eWkH(activeWeek, e.id) > 40) : [];
                   const money = n => `$${Math.round(n).toLocaleString()}`;
                   const saveBudget = raw => { const v=parseFloat(raw); const val=isNaN(v)||v<0?"":String(Math.round(v)); setWeeklyBudget(val); setEditingBudget(false); if(bizId) saveBizSettings({weekly_budget:parseFloat(val)||null}).catch(()=>{}); };
-                  const TONES = {
-                    good:{bg:"#EAF3DE",lab:"#3B6D11",num:"#173404"},
-                    warn:{bg:"#FAEEDA",lab:"#854F0B",num:"#412402"},
-                    bad:{bg:"#FCEBEB",lab:"#A32D2D",num:"#501313"},
-                    none:{bg:T.muted,lab:T.sub,num:T.text},
-                  };
+                  const TONES = { ...UI.tones, none:{bg:T.muted,lab:T.sub,num:T.text} };
                   const budgetTone = budget<=0 ? "none" : over ? "bad" : warn ? "warn" : "good";
                   const laborTone = laborPct==null ? "none" : laborPct>targetPct ? "bad" : laborPct>=targetPct-2 ? "warn" : "good";
                   const otTone = overtime.length ? "bad" : "good";
-                  const tile = tone => ({background:TONES[tone].bg,borderRadius:T.radius,padding:"12px 16px",position:"relative",minWidth:0,display:"flex",flexDirection:"column"});
+                  const tile = tone => ({background:TONES[tone].bg,backgroundImage:TONES[tone].glow||"none",borderRadius:T.radius,padding:"12px 16px",position:"relative",minWidth:0,display:"flex",flexDirection:"column"});
                   const lab = tone => ({fontSize:11,lineHeight:"16px",height:16,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.06em",color:TONES[tone].lab,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",paddingRight:22});
                   const num = tone => ({fontSize:24,lineHeight:"30px",height:30,fontWeight:800,marginTop:4,color:TONES[tone].num,fontVariantNumeric:"tabular-nums",letterSpacing:"-0.01em",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"});
                   const det = tone => ({fontSize:12,lineHeight:"20px",height:20,marginTop:2,color:TONES[tone].lab,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",display:"flex",alignItems:"center",gap:4});
@@ -9014,7 +9052,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                               <input id="sw-weekly-budget" type="number" min="0" step="10" autoFocus defaultValue={weeklyBudget}
                                 onKeyDown={e=>{ if(e.key==="Enter") saveBudget(e.target.value); if(e.key==="Escape") setEditingBudget(false); }}
                                 onBlur={e=>saveBudget(e.target.value)}
-                                style={{width:80,height:20,border:`1.5px solid ${TONES[budgetTone].lab}`,borderRadius:5,padding:"0 6px",fontSize:12,fontWeight:700,outline:"none",background:"#fff",color:"#1C2B22",boxSizing:"border-box"}}/>
+                                style={{width:80,height:20,border:`1.5px solid ${TONES[budgetTone].lab}`,borderRadius:5,padding:"0 6px",fontSize:12,fontWeight:700,outline:"none",background:UI.card,color:"#1C2B22",boxSizing:"border-box"}}/>
                             </>
                           ) : budget>0 ? (
                             <span>of {money(budget)} · <b style={{fontWeight:700}}>{over?`${money(spent-budget)} over`:`${money(budget-spent)} left`}</b></span>
@@ -9060,7 +9098,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                         <span style={{color:"#777",fontSize:10,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase"}}>Shift</span>
                         <span style={{color:T.accent,fontSize:10,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase"}}>Hours · Pay</span>
                       </div>
-                      {!wkKey&&<div style={{padding:"24px",textAlign:"center",color:T.sub,fontSize:13,background:"#FEF3E2",borderBottom:`1px solid ${T.border}`}}>📅 This date isn't part of your configured schedule weeks. Set your week dates in the Schedule tab.</div>}
+                      {!wkKey&&<div style={{padding:"24px",textAlign:"center",color:T.sub,fontSize:13,background:UI.warnBg,borderBottom:`1px solid ${T.border}`}}>📅 This date isn't part of your configured schedule weeks. Set your week dates in the Schedule tab.</div>}
                       {employees.length===0&&<div style={{padding:"40px 24px",textAlign:"center",color:T.sub,fontSize:13}}>No employees added yet.</div>}
                       {employees.map((emp,i)=>{
                         const shift = getShift(wkKey,emp.id,dayIdx);
@@ -9307,8 +9345,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                               <div style={{fontWeight:800,fontSize:15,color:overAvail||wH>40?"#C0392B":T.text}}>{wH}h</div>
                               {avail>0&&<div style={{fontSize:10,color:overAvail?"#C0392B":wH>=avail*0.85?"#E8A93A":T.sub,fontWeight:600,marginTop:1}}>/{avail}h</div>}
                               <div style={{fontSize:11,color:T.accent,fontWeight:700,marginTop:2}}>${wP.toFixed(0)}</div>
-                              {overAvail&&<div style={{fontSize:9,color:"#C0392B",fontWeight:800,marginTop:2}}>OVER</div>}
-                              {!overAvail&&wH>40&&<div style={{fontSize:9,color:"#C0392B",fontWeight:700,marginTop:2}}>OT</div>}
+                              {overAvail&&<div style={{fontSize:9,color:UI.bad,fontWeight:800,marginTop:2}}>OVER</div>}
+                              {!overAvail&&wH>40&&<div style={{fontSize:9,color:UI.bad,fontWeight:700,marginTop:2}}>OT</div>}
                             </td>
                           </tr>
                         );
@@ -9325,7 +9363,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                               {dh>0?<>
                                 <div style={{color:T.accent,fontSize:13}}>{dh}h</div>
                                 <div style={{color:"#4CAF7D",fontSize:11,fontWeight:700,marginTop:1}}>${dp.toFixed(0)}</div>
-                              </>:<span style={{color:"#3A3A3A"}}>—</span>}
+                              </>:<span style={{color:UI.text}}>—</span>}
                             </td>
                           );
                         })}
@@ -9505,8 +9543,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
               active:     { label:"On Shift",   color:"#4CAF7D", bg:"#F0FFF4",  icon:"✅" },
               completed:  { label:"Completed",  color:"#6B7B6E", bg:"#F0F0F0",  icon:"✓"  },
               late:       { label:"Late",        color:"#E8A93A", bg:"#FEF3E2",  icon:"⏰" },
-              missed:     { label:"Missed",      color:"#C0392B", bg:"#FDECEA",  icon:"🚨" },
-              open:       { label:"Open Shift",  color:"#C0392B", bg:"#FDECEA",  icon:"🔴" },
+              missed:     { label:"Missed",      color:UI.bad, bg:"#FDECEA",  icon:"🚨" },
+              open:       { label:"Open Shift",  color:UI.bad, bg:"#FDECEA",  icon:"🔴" },
               claimed:    { label:"Claimed",     color:"#9B59B6", bg:"#F5EEFF",  icon:"🙋" },
             };
 
@@ -9626,7 +9664,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   {[
                     { label:"On Shift Now",  value:activeCount, color:"#4CAF7D", icon:"✅" },
                     { label:"Late / No Show",value:lateCount,   color:"#E8A93A", icon:"⏰" },
-                    { label:"Open Shifts",   value:openCount,   color:"#C0392B", icon:"🔴" },
+                    { label:"Open Shifts",   value:openCount,   color:UI.bad, icon:"🔴" },
                   ].map(s => (
                     <div key={s.label} style={{background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, padding:"11px 14px", borderLeft:`4px solid ${s.color}`}}>
                       <div style={{fontSize:10, fontWeight:700, color:T.sub, textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:4}}>{s.label}</div>
@@ -9689,7 +9727,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             <div style={{fontSize:11, color:T.sub, marginTop:3, display:"flex", gap:12, flexWrap:"wrap"}}>
                               <span>{fmt(shift.start)} – {fmt(shift.end)} · {scheduled}h scheduled</span>
                               {actualHours > 0 && <span style={{color:delta<-0.25?"#C0392B":delta>0.25?"#E8A93A":"#4CAF7D", fontWeight:600}}>{actualHours.toFixed(1)}h actual</span>}
-                              {openEntry?.reason && <span style={{color:"#C0392B"}}>"{openEntry.reason}"</span>}
+                              {openEntry?.reason && <span style={{color:UI.bad}}>"{openEntry.reason}"</span>}
                               {openEntry?.claimedBy && <span style={{color:"#9B59B6", fontWeight:600}}>→ {employees.find(e=>e.id===openEntry.claimedBy)?.name}</span>}
                             </div>
                           </div>
@@ -9700,7 +9738,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                               <button onClick={()=>{
                                 const reason = window.prompt(`Why is ${emp.name} calling out?`, "Called out");
                                 if (reason !== null) markOpen(emp.id, todayDayIdx, todayWeekKey, reason);
-                              }} style={{background:"#FDECEA", color:"#C0392B", border:"none", borderRadius:8, padding:"6px 12px", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap"}}>
+                              }} style={{background:UI.badBg, color:UI.bad, border:"none", borderRadius:8, padding:"6px 12px", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap"}}>
                                 Mark Open
                               </button>
                             )}
@@ -9714,7 +9752,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
                         {/* Replacement candidates — shown when shift is open */}
                         {status==="open" && (
-                          <div style={{background:"#FEF3E2", borderTop:`1px solid #E8A93A20`, padding:"10px 15px"}}>
+                          <div style={{background:UI.warnBg, borderTop:`1px solid #E8A93A20`, padding:"10px 15px"}}>
                             <div style={{fontSize:10, fontWeight:700, color:"#E67E22", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:10}}>
                               ⚡ Suggested Replacements
                             </div>
@@ -9723,7 +9761,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             ) : (
                               <div style={{display:"flex", flexDirection:"column", gap:8}}>
                                 {candidates.slice(0,3).map((c, ci) => (
-                                  <div key={c.emp.id} style={{display:"flex", alignItems:"center", gap:10, background:"white", borderRadius:9, padding:"10px 14px", border:`1px solid ${ci===0?"#E8A93A":"#E8E4DF"}`}}>
+                                  <div key={c.emp.id} style={{display:"flex", alignItems:"center", gap:10, background:UI.card, borderRadius:9, padding:"10px 14px", border:`1px solid ${ci===0?"#E8A93A":"#E8E4DF"}`}}>
                                     <div style={{width:30, height:30, borderRadius:"50%", background:c.emp.color, display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontWeight:800, fontSize:12, flexShrink:0}}>
                                       {c.emp.name?c.emp.name[0].toUpperCase():"?"}
                                     </div>
@@ -9737,7 +9775,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                         {c.exp.count > 0
                                           ? <span style={{color:"#2E7D57", fontWeight:700}}>✓ {c.exp.specific ? `Worked ${c.exp.label} ${c.exp.count}×` : `${c.exp.count} past shifts`}{c.exp.last ? ` · last ${dl(c.exp.last)}` : ""}</span>
                                           : <span style={{color:"#8A5A00", fontWeight:700}}>{c.exp.specific ? `New to ${c.exp.label}` : "No past shifts"}</span>}
-                                        {c.wouldOvertime && <span style={{color:"#C0392B"}}>⚠ OT risk</span>}
+                                        {c.wouldOvertime && <span style={{color:UI.bad}}>⚠ OT risk</span>}
                                       </div>
                                     </div>
                                     <div style={{display:"flex", gap:6}}>
@@ -10236,12 +10274,12 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
                 {/* Error */}
                 {!insightsPanel && !seasonNow.open && (
-                  <div role="status" style={{background:"#F6EEE3",border:"1px solid #E8D6BD",borderRadius:12,padding:"14px 16px",fontSize:14,color:T.text,marginBottom:12}}>
+                  <div role="status" style={{background:UI.warnBg,border:`1px solid ${UI.line}`,borderRadius:12,padding:"14px 16px",fontSize:14,color:T.text,marginBottom:12}}>
                     <strong>Closed for the season.</strong> The Weekly Pulse resumes when you reopen on {fmtLongDate(seasonNow.reopens)}.
                   </div>
                 )}
                 {!insightsPanel && insightError && (
-                  <div style={{background:"#FDECEA", border:"1.5px solid #C0392B30", borderRadius:T.radius, padding:"14px 18px", color:"#C0392B", fontSize:13, fontWeight:600}}>
+                  <div style={{background:UI.badBg, border:"1.5px solid #C0392B30", borderRadius:T.radius, padding:"14px 18px", color:UI.bad, fontSize:13, fontWeight:600}}>
                     ⚠️ {insightError}
                   </div>
                 )}
@@ -10286,7 +10324,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <div style={{flex:1}}>
                             <div style={{fontWeight:700, fontSize:14, color:hasEmployees ? T.text : T.sub, marginBottom:3}}>Employees added</div>
                             <div style={{fontSize:12, color:T.sub, lineHeight:1.5}}>{hasEmployees ? `${employees.length} team member${employees.length !== 1 ? "s" : ""} on your roster with roles and hourly rates.` : "Add your team in Settings → Team Roster so ShiftWise can calculate labor cost."}</div>
-                            {hasEmployees && <span style={{display:"inline-block", marginTop:5, fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:20, background:"#E8F5E9", color:"#2D6A4F"}}>Done</span>}
+                            {hasEmployees && <span style={{display:"inline-block", marginTop:5, fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:20, background:UI.goodBg, color:"#2D6A4F"}}>Done</span>}
                             {!hasEmployees && <button onClick={()=>setTab("settings")} style={{marginTop:8, background:"transparent", border:`1px solid ${T.border}`, borderRadius:8, padding:"5px 12px", fontSize:12, color:T.text, cursor:"pointer", fontWeight:600}}>Go to Settings →</button>}
                           </div>
                         </div>
@@ -10299,7 +10337,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <div style={{flex:1}}>
                             <div style={{fontWeight:700, fontSize:14, color:hasShifts ? T.text : hasEmployees ? T.text : T.sub, marginBottom:3}}>Build your first week of shifts</div>
                             <div style={{fontSize:12, color:T.sub, lineHeight:1.5}}>Head to the Schedule tab and assign shifts to your team. ShiftWise needs at least one scheduled week to generate your Pulse.</div>
-                            {hasShifts && <span style={{display:"inline-block", marginTop:5, fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:20, background:"#E8F5E9", color:"#2D6A4F"}}>Done</span>}
+                            {hasShifts && <span style={{display:"inline-block", marginTop:5, fontSize:11, fontWeight:700, padding:"2px 8px", borderRadius:20, background:UI.goodBg, color:"#2D6A4F"}}>Done</span>}
                             {hasEmployees && !hasShifts && <button onClick={()=>setTab("grid")} style={{marginTop:8, background:"transparent", border:`1px solid ${T.border}`, borderRadius:8, padding:"5px 12px", fontSize:12, color:T.text, cursor:"pointer", fontWeight:600}}>Go to Schedule →</button>}
                           </div>
                         </div>
@@ -10345,7 +10383,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                               {[
                                 {range:"75–100", label:"Healthy",  color:"#4CAF7D", bg:"#F0FFF4", desc:"Schedule is running clean — no major issues detected."},
                                 {range:"50–74",  label:"Caution",  color:"#E8A93A", bg:"#FEF3E2", desc:"One or more issues need attention before they compound."},
-                                {range:"30–49",  label:"Warning",  color:"#C0392B", bg:"#FDECEA", desc:"Multiple problems affecting scheduling health."},
+                                {range:"30–49",  label:"Warning",  color:UI.bad, bg:"#FDECEA", desc:"Multiple problems affecting scheduling health."},
                                 {range:"0–29",   label:"Critical", color:"#7B0000", bg:"#FDECEA", desc:"Significant issues requiring immediate action."},
                               ].map(s=>(
                                 <div key={s.label} style={{display:"flex", alignItems:"flex-start", gap:10, marginBottom:10,
@@ -10374,7 +10412,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                 ["−3",  "No sales data loaded", "Can't calculate revenue efficiency without sales data."],
                               ].map(([pts, title, desc])=>(
                                 <div key={title} style={{display:"flex", gap:10, marginBottom:8, alignItems:"flex-start"}}>
-                                  <span style={{fontWeight:800, color:"#C0392B", minWidth:52, flexShrink:0, fontSize:12}}>{pts}</span>
+                                  <span style={{fontWeight:800, color:UI.bad, minWidth:52, flexShrink:0, fontSize:12}}>{pts}</span>
                                   <div>
                                     <div style={{fontWeight:600, fontSize:12, color:T.text}}>{title}</div>
                                     <div style={{fontSize:10, color:T.sub, marginTop:1, lineHeight:1.4}}>{desc}</div>
@@ -10388,7 +10426,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
                       {/* Positives strip */}
                       {insight.positives?.length > 0 && (
-                        <div style={{background:"#F0FFF4", borderBottom:`1px solid #4CAF7D20`, padding:"10px 20px", display:"flex", gap:16, flexWrap:"wrap"}}>
+                        <div style={{background:UI.goodBg, borderBottom:`1px solid #4CAF7D20`, padding:"10px 20px", display:"flex", gap:16, flexWrap:"wrap"}}>
                           {insight.positives.map((p, i) => (
                             <div key={i} style={{display:"flex", alignItems:"center", gap:6, fontSize:12, color:"#2D6A4F", fontWeight:600}}>
                               <span style={{color:"#4CAF7D"}}>✓</span> {p}
@@ -11104,7 +11142,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                   <>
                                     {(()=>{ const P = v => v == null ? "—" : `${Math.round(v*100)}%`; const hrly = v => v == null ? "—" : `${fmtMoney(v)} / hr`; return (<>
                                     {s.basis?.kind === "season" && (
-                                      <div style={{background:"#F6EEE3",border:"1px solid #E8D6BD",borderRadius:10,padding:"10px 12px",fontSize:12.5,lineHeight:1.5,color:T.text}}>{s.basis.text}</div>
+                                      <div style={{background:UI.warnBg,border:`1px solid ${UI.line}`,borderRadius:10,padding:"10px 12px",fontSize:12.5,lineHeight:1.5,color:T.text}}>{s.basis.text}</div>
                                     )}
                                     <div style={{background:T.accent+"12",border:`1px solid ${T.accent}40`,borderRadius:10,padding:"12px 14px",fontSize:13.5,lineHeight:1.5,color:T.text}}>
                                       <strong>If {(emp.name||"").split(" ")[0]} left:</strong> {s.headline.replace(/^Losing [^ ]+ costs/, "it would cost").replace(/^[^ ]+ didn't work/, "they didn't work")}
@@ -11224,7 +11262,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       <p style={{margin:0,fontSize:12,color:T.sub,lineHeight:1.5}}>Every schedule change is automatically timestamped and recorded here.</p>
                       {auditLog.length>0&&(
                         <button onClick={()=>{ if(window.confirm("Clear the audit log?")) setAuditLog([]); }}
-                          style={{background:"transparent",color:"#C0392B",border:"1px solid #C0392B30",borderRadius:8,padding:"6px 12px",fontWeight:700,fontSize:11,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}}>
+                          style={{background:"transparent",color:UI.bad,border:"1px solid #C0392B30",borderRadius:8,padding:"6px 12px",fontWeight:700,fontSize:11,cursor:"pointer",whiteSpace:"nowrap",flexShrink:0}}>
                           Clear Log
                         </button>
                       )}
@@ -11671,7 +11709,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       <SectionLabel T={T}>Clear All Data</SectionLabel>
                       <p style={{margin:"0 0 12px", fontSize:12, color:T.sub, lineHeight:1.5}}>Permanently removes all schedules, employees, settings, and history from this device.</p>
                       <button onClick={()=>{ if(window.confirm("Sign out and clear local session? Your cloud data is safe.")) { handleSignOut(); } }}
-                        style={{background:"#FDECEA",color:"#C0392B",border:"1px solid #C0392B22",borderRadius:9,padding:"11px 18px",fontWeight:700,fontSize:13,cursor:"pointer"}}>
+                        style={{background:UI.badBg,color:UI.bad,border:"1px solid #C0392B22",borderRadius:9,padding:"11px 18px",fontWeight:700,fontSize:13,cursor:"pointer"}}>
                         Clear All Data
                       </button>
                     </Card>
@@ -11744,7 +11782,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 if (actionedIds.length === 0) { showToast("No actioned alerts to clear"); return; }
                 setPunches(prev => prev.map(p => actionedIds.includes(p.id) ? {...p, flags:[]} : p));
                 showToast(`Cleared ${actionedIds.length} actioned alert${actionedIds.length!==1?"s":""} ✓`);
-              }} style={{background:"#FDECEA",color:"#C0392B",border:"1px solid #C0392B22",borderRadius:9,padding:"8px 0",fontWeight:700,fontSize:12,cursor:"pointer"}}>
+              }} style={{background:UI.badBg,color:UI.bad,border:"1px solid #C0392B22",borderRadius:9,padding:"8px 0",fontWeight:700,fontSize:12,cursor:"pointer"}}>
                 Clear Actioned
               </button>
             </div>
@@ -11844,7 +11882,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           </div>
                           <div style={{display:"flex",gap:5,flexShrink:0}}>
                             <button onClick={()=>setHistoryPrev(isOpen?null:entry.id)} style={{background:T.muted,color:T.sub,border:"none",borderRadius:7,padding:"5px 9px",fontSize:10,fontWeight:700,cursor:"pointer"}}>{isOpen?"Hide":"Preview"}</button>
-                            <button onClick={()=>{if(window.confirm("Delete this record?"))setPublished(p=>p.filter(e=>e.id!==entry.id));}} style={{background:"#FDECEA",color:"#C0392B",border:"none",borderRadius:7,padding:"5px 9px",fontSize:10,fontWeight:700,cursor:"pointer"}}>Delete</button>
+                            <button onClick={()=>{if(window.confirm("Delete this record?"))setPublished(p=>p.filter(e=>e.id!==entry.id));}} style={{background:UI.badBg,color:UI.bad,border:"none",borderRadius:7,padding:"5px 9px",fontSize:10,fontWeight:700,cursor:"pointer"}}>Delete</button>
                           </div>
                         </div>
                         <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:14,paddingBottom:14,borderBottom:`1px solid ${T.border}`}}>
@@ -11856,7 +11894,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <button onClick={()=>{if(window.confirm("Load this schedule? Current draft will be replaced."))loadPublished(entry);}}
                             style={{background:T.accent,color:"white",border:"none",borderRadius:9,padding:"9px 0",fontSize:12,fontWeight:700,cursor:"pointer"}}>Load & Edit</button>
                           <button onClick={()=>applyPattern(entry)}
-                            style={{background:"#EBF5FF",color:"#3A9BE8",border:"1.5px solid #3A9BE830",borderRadius:9,padding:"9px 0",fontSize:12,fontWeight:700,cursor:"pointer"}}>Use as Template</button>
+                            style={{background:UI.infoBg,color:"#3A9BE8",border:"1.5px solid #3A9BE830",borderRadius:9,padding:"9px 0",fontSize:12,fontWeight:700,cursor:"pointer"}}>Use as Template</button>
                         </div>
                       </div>
                     </Card>
@@ -11879,7 +11917,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
               left: Math.min(dropIntent.x, window.innerWidth - 220),
               top:  Math.min(dropIntent.y, window.innerHeight - 160),
               zIndex:1200,
-              background:"white",
+              background:UI.card,
               borderRadius:14,
               boxShadow:"0 8px 32px rgba(0,0,0,0.22)",
               padding:"11px 14px",

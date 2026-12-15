@@ -66,7 +66,11 @@ export default function VerixTab({ T, loadChips, askChip, monthlyCount, logTyped
     else if (e.key === "Escape") setOpen(false);
   }
 
+  // Glass themes (T.glass) add blur behind translucent panels and swap the V tile for the orb.
+  const blur = T.glass ? { backdropFilter: `blur(${T.blur || 16}px) saturate(1.1)`, WebkitBackdropFilter: `blur(${T.blur || 16}px) saturate(1.1)` } : {};
+
   const bubble = (role) => ({
+    ...blur,
     maxWidth: "min(560px, 86%)", padding: "11px 15px", borderRadius: 16, fontSize: 14, lineHeight: 1.55,
     alignSelf: role === "you" ? "flex-end" : "flex-start",
     background: role === "you" ? T.accent : T.surface,
@@ -76,13 +80,22 @@ export default function VerixTab({ T, loadChips, askChip, monthlyCount, logTyped
     borderBottomLeftRadius: role === "you" ? 16 : 5,
   });
 
-  const Avatar = () => (
+  const Avatar = () => (T.glass || T.orb) ? (
+    <div className="vx-orb" aria-hidden="true" style={{ width: 32, height: 32, borderRadius: "50%", flexShrink: 0, position: "relative",
+      background: "radial-gradient(circle at 34% 28%, #DDEDE1 0%, #5FBF93 24%, #258A62 58%, #1C6B4C 100%)",
+      boxShadow: "0 0 0 4px rgba(37,138,98,0.12), 0 4px 14px rgba(37,138,98,0.35)",
+      display: "flex", alignItems: "center", justifyContent: "center", color: "#F7FFF9", fontWeight: 800, fontSize: 14 }}>V</div>
+  ) : (
     <div style={{ width: 30, height: 30, borderRadius: 9, background: T.dark, color: AMBER, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 15, flexShrink: 0 }}>V</div>
   );
 
   return (
     <div className="page-pad" style={{ maxWidth: 820, margin: "0 auto", padding: "20px 16px 24px", display: "flex", flexDirection: "column", minHeight: "calc(100vh - 70px)" }}>
       <style>{`@keyframes vxDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+        @keyframes vxPulse{0%,100%{box-shadow:0 0 0 4px rgba(37,138,98,.12),0 4px 14px rgba(37,138,98,.35)}50%{box-shadow:0 0 0 8px rgba(37,138,98,.06),0 4px 18px rgba(37,138,98,.45)}}
+        .vx-orb{animation:vxPulse 3.2s ease-in-out infinite}
+        @media (prefers-reduced-motion:reduce){.vx-orb{animation:none}.vx-dot{animation:none !important}}
+        @media (max-width:767px){.vx-composer{bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important}}
         @keyframes vxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
         .vx-chip:hover{border-color:${AMBER} !important}`}</style>
 
@@ -116,7 +129,7 @@ export default function VerixTab({ T, loadChips, askChip, monthlyCount, logTyped
           <div style={{ display: "flex", gap: 9, alignItems: "flex-end" }}>
             <Avatar />
             <div style={{ ...bubble("verix"), display: "flex", gap: 5, padding: "14px 16px" }} aria-label="Verix is thinking">
-              {[0, 1, 2].map(d => <span key={d} style={{ width: 7, height: 7, borderRadius: "50%", background: AMBER, animation: `vxDot 1s ${d * 0.15}s infinite` }} />)}
+              {[0, 1, 2].map(d => <span key={d} className="vx-dot" style={{ width: 7, height: 7, borderRadius: "50%", background: (T.glass || T.orb) ? T.accent : AMBER, animation: `vxDot 1s ${d * 0.15}s infinite` }} />)}
             </div>
           </div>
         )}
@@ -124,10 +137,10 @@ export default function VerixTab({ T, loadChips, askChip, monthlyCount, logTyped
       </div>
 
       {/* composer: click the box and the questions drop down */}
-      <div style={{ position: "sticky", bottom: 0, background: T.bg, paddingTop: 8 }}>
+      <div className="vx-composer" style={{ position: "sticky", bottom: 0, background: T.glass ? "transparent" : T.bg, paddingTop: 8 }}>
         <div style={{ position: "relative" }}>
           {open && (
-            <div style={{ position: "absolute", left: 0, right: 0, bottom: "calc(100% + 8px)", maxHeight: "46vh", overflowY: "auto", background: T.surface, border: `1px solid ${T.border}`, borderRadius: 16, boxShadow: "0 12px 32px rgba(28,43,34,0.14)", padding: "6px 6px 8px", zIndex: 5 }}>
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: "calc(100% + 8px)", maxHeight: "46vh", overflowY: "auto", background: T.glass ? "rgba(255,252,245,0.95)" : T.surface, border: `1px solid ${T.border}`, borderRadius: 16, boxShadow: "0 12px 32px rgba(28,43,34,0.14)", ...blur, padding: "6px 6px 8px", zIndex: 5 }}>
               {chips === null && <div style={{ fontSize: 13, color: T.sub, padding: 12 }}>Loading your questions…</div>}
               {chips && chips.length === 0 && (
                 <div style={{ fontSize: 13, color: T.sub, padding: 12, lineHeight: 1.5 }}>No questions are ready yet. Once you have a schedule and some time clock or sales data, they show up here.</div>
@@ -153,7 +166,7 @@ export default function VerixTab({ T, loadChips, askChip, monthlyCount, logTyped
               ))}
             </div>
           )}
-          <div style={{ display: "flex", gap: 8, background: T.surface, border: `1px solid ${open ? AMBER : T.border}`, borderRadius: 16, padding: 8 }}>
+          <div style={{ display: "flex", gap: 8, ...blur, background: T.surface, border: `1px solid ${open ? ((T.glass || T.orb) ? T.accent : AMBER) : T.border}`, borderRadius: 16, padding: 8 }}>
             <input value={text} placeholder="Ask Verix about your business…" disabled={thinking}
               onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
               onChange={e => { setText(e.target.value); setOpen(true); setHi(0); }} onKeyDown={onKey}
