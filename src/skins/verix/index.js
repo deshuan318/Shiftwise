@@ -4,10 +4,12 @@
 import OverviewKpis from "./OverviewKpis.jsx";
 import OverviewPanels from "./OverviewPanels.jsx";
 import { safe } from "./kit.jsx";
+import topBar from "./topbar.js";
 
 export default {
   id: "verix",
   OverviewKpis: safe(OverviewKpis),
   OverviewPanels: safe(OverviewPanels),
+  topBar,
   // Next: ScheduleGrid, VerixPage
 };

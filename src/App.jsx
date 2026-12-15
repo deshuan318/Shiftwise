@@ -8049,23 +8049,24 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       {T.navCss && <style>{T.navCss}</style>}
 
         {/* TOP BAR */}
-        <div style={{background:T.dark,position:"sticky",top:0,zIndex:400,borderBottom:"1px solid #2A2A2A"}}>
+        <div className={skin?.topBar ? "vtop" : undefined} style={skin?.topBar ? skin.topBar.bar(T) : {background:T.dark,position:"sticky",top:0,zIndex:400,borderBottom:"1px solid #2A2A2A"}}>
+          {skin?.topBar && <style>{skin.topBar.css(T)}</style>}
           <div className="top-bar-inner" style={{width:"100%",display:"flex",alignItems:"center",gap:14,height:70,padding:"0 24px"}}>
             {/* UI Batch 14 — larger logo, name, and tabs (70px bar, 14.5px tabs) */}
             <div style={{display:"flex",alignItems:"center",gap:11,flexShrink:0}}>
-              <div style={{width:40,height:40,background:T.accent,borderRadius:11,display:"flex",alignItems:"center",justifyContent:"center",fontSize:21,flexShrink:0}}>📅</div>
+              <div style={skin?.topBar ? skin.topBar.logo(T) : {width:40,height:40,background:T.accent,borderRadius:11,display:"flex",alignItems:"center",justifyContent:"center",fontSize:21,flexShrink:0}}>{skin?.topBar ? "V" : "📅"}</div>
               <input className="biz-input" value={biz} onChange={e=>setBiz(e.target.value)} aria-label="Business name"
                 style={{background:"transparent",border:"none",color:"white",fontSize:19,fontWeight:700,outline:"none",width:210}}
                 onBlur={saveBizNameIfChanged}/>
             </div>
             <div className="top-bar-tabs" style={{display:"flex",gap:12,flex:1,overflow:"hidden",minWidth:0,paddingLeft:8}}>
               {TABS.map(t=>(
-                <button key={t.key} onClick={()=>setTab(t.key)} className="nav-tab-btn" style={{
+                <button key={t.key} onClick={()=>setTab(t.key)} className="nav-tab-btn" aria-current={tab===t.key ? "page" : undefined} style={skin?.topBar ? skin.topBar.tab(T, tab===t.key) : {
                   background:tab===t.key?T.accent:"transparent",
                   color:tab===t.key?"white":"#888",
                   border:"none",borderRadius:10,padding:"10px 16px",
                   cursor:"pointer",fontWeight:600,fontSize:14.5,whiteSpace:"nowrap",transition:"all 0.15s"
-                }}>{t.icon} {t.label}</button>
+                }}>{skin?.topBar ? (tab===t.key && <span aria-hidden="true" style={skin.topBar.dot}/>) : t.icon} {t.label}</button>
               ))}
             </div>
             <div className="top-stats" style={{display:"flex",alignItems:"center",gap:8,flexShrink:0,minWidth:0}}>

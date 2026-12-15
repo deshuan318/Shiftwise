@@ -31,7 +31,8 @@ register it in `index.js`, and set `skin: "studio"` on its themes. App.jsx does 
 | Area            | Slot          | Status |
 |-----------------|---------------|--------|
 | Overview top metrics | OverviewKpis | confirmed |
-| Overview lower panels (chart, top items, hours, daily) | OverviewPanels | built, waiting on your check |
+| Overview lower panels (chart, top items, hours, daily) | OverviewPanels | confirmed |
+| Top bar (logo, tabs, bell, weather, sign out) | topBar | built, waiting on your check |
 | Schedule grid   | ScheduleGrid  | not started |
 | Verix page      | VerixPage     | not started |
 | Dashboard charts and lower panels | -  | not started |
