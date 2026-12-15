@@ -6,6 +6,7 @@ import OverviewPanels from "./OverviewPanels.jsx";
 import { safe } from "./kit.jsx";
 import topBar from "./topbar.js";
 import VerixPage from "./VerixPage.jsx";
+import schedule from "./schedule.js";
 
 export default {
   id: "verix",
@@ -13,5 +14,6 @@ export default {
   OverviewPanels: safe(OverviewPanels),
   VerixPage: safe(VerixPage),
   topBar,
-  // Next: ScheduleGrid
+  schedule,
+  // Next: Dashboard charts
 };

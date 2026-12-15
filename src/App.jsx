@@ -8203,7 +8203,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
           {/* SCHEDULE GRID */}
           {tab==="grid" && (
-            <div>
+            <div className={skin?.schedule ? "vsch" : undefined}>
+              {skin?.schedule && <style>{skin.schedule.css(T)}</style>}
               {/* Schedule / Timesheet sub-tabs */}
 <div style={{display:"flex",gap:6,marginBottom:14}}>
   {[["schedule","📋 Schedule"],["timesheet","🕐 Timesheet"]].map(([v,lbl])=>(
@@ -8211,8 +8212,9 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       background:schedSubTab===v?T.dark:T.muted,
       color:schedSubTab===v?"white":T.sub,
       border:"none",borderRadius:8,padding:"8px 18px",
-      fontWeight:700,fontSize:13,cursor:"pointer",transition:"all 0.15s"
-    }}>{lbl}</button>
+      fontWeight:700,fontSize:13,cursor:"pointer",transition:"all 0.15s",
+      ...(skin?.schedule ? skin.schedule.subTab(T, schedSubTab===v) : null)
+    }}>{skin?.schedule ? lbl.replace(/^\S+\s/, "") : lbl}</button>
   ))}
 </div>
 
@@ -8826,7 +8828,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
               const totalSched  = parseFloat(tsWkDates.reduce((s,_,di)=>s+shiftHrs(getTsShift(emp.id,di)),0).toFixed(2));
               const totalPay    = totalActual*(parseFloat(emp.hourlyRate)||0);
               return (
-                <tr key={emp.id} style={{borderBottom:`1px solid ${T.border}`,background:ei%2===0?T.surface:"#FDFCFA"}}>
+                <tr key={emp.id} style={skin?.schedule ? skin.schedule.row(T,ei) : {borderBottom:`1px solid ${T.border}`,background:ei%2===0?T.surface:"#FDFCFA"}}>
                   <td className="emp-name-cell" style={{padding:"10px 14px",verticalAlign:"middle",minWidth:180,maxWidth:220}}>
                     <div style={{display:"flex",alignItems:"center",gap:10}}>
                       <div style={{width:34,height:34,borderRadius:"50%",background:emp.color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:13,flexShrink:0}}>{emp.name?emp.name[0].toUpperCase():"?"}</div>
@@ -9118,15 +9120,15 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   const budgetTone = budget<=0 ? "none" : over ? "bad" : warn ? "warn" : "good";
                   const laborTone = laborPct==null ? "none" : laborPct>targetPct ? "bad" : laborPct>=targetPct-2 ? "warn" : "good";
                   const otTone = overtime.length ? "bad" : "good";
-                  const tile = tone => ({background:TONES[tone].bg,backgroundImage:TONES[tone].glow||"none",borderRadius:T.radius,padding:"12px 16px",position:"relative",minWidth:0,display:"flex",flexDirection:"column"});
+                  const tile = (tone, first) => skin?.schedule ? skin.schedule.tile(T, TONES[tone], first) : ({background:TONES[tone].bg,backgroundImage:TONES[tone].glow||"none",borderRadius:T.radius,padding:"12px 16px",position:"relative",minWidth:0,display:"flex",flexDirection:"column"});
                   const lab = tone => ({fontSize:11,lineHeight:"16px",height:16,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.06em",color:TONES[tone].lab,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",paddingRight:22});
-                  const num = tone => ({fontSize:24,lineHeight:"30px",height:30,fontWeight:800,marginTop:4,color:TONES[tone].num,fontVariantNumeric:"tabular-nums",letterSpacing:"-0.01em",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"});
+                  const num = tone => ({...(skin?.schedule ? {fontSize:34,lineHeight:"40px",height:40} : {fontSize:24,lineHeight:"30px",height:30}),fontWeight:800,marginTop:4,color:TONES[tone].num,fontVariantNumeric:"tabular-nums",letterSpacing:"-0.01em",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"});
                   const det = tone => ({fontSize:12,lineHeight:"20px",height:20,marginTop:2,color:TONES[tone].lab,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",display:"flex",alignItems:"center",gap:4});
                   const pencil = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>;
                   const otNames = overtime.map(e=>`${(e.name||"Unnamed").split(" ")[0]} ${eWkH(activeWeek,e.id)}h`).join(", ");
                   return (
                     <div className="sched-strip" style={{display:"grid",gridTemplateColumns:"minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)",gap:12}}>
-                      <div style={tile(budgetTone)}>
+                      <div style={tile(budgetTone,true)}>
                         <label htmlFor="sw-weekly-budget" style={lab(budgetTone)}>Scheduled vs. budget</label>
                         {!editingBudget && (
                           <button onClick={()=>setEditingBudget(true)} title={budget>0?"Edit weekly budget":"Set weekly budget"} aria-label={budget>0?"Edit weekly budget":"Set weekly budget"}
@@ -9320,26 +9322,26 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     </div>
                   );
                 })()}
-                {activeWeek && <div className="grid-scroll" style={{borderRadius:T.radius,boxShadow:T.shadowMd}}>
-                  <table className="sched-table" style={{borderCollapse:"collapse",width:"100%",background:T.surface,minWidth:760,tableLayout:"fixed"}}>
+                {activeWeek && <div className="grid-scroll" style={{borderRadius:T.radius,boxShadow:T.shadowMd,...(skin?.schedule ? skin.schedule.wrap(T) : null)}}>
+                  <table className="sched-table" style={skin?.schedule ? skin.schedule.table() : {borderCollapse:"collapse",width:"100%",background:T.surface,minWidth:760,tableLayout:"fixed"}}>
                     <colgroup>
                       <col style={{width:200}}/>{DAYS.map(d=><col key={d}/>)}<col style={{width:90}}/>
                     </colgroup>
                     <thead>
-                      <tr style={{background:T.dark}}>
-                        <th style={{padding:"13px 16px",textAlign:"left",color:"#777",fontSize:11,fontWeight:700,letterSpacing:"0.08em"}}>EMPLOYEE</th>
+                      <tr style={{background:skin?.schedule ? "transparent" : T.dark}}>
+                        <th style={skin?.schedule ? skin.schedule.thEmp(T) : {padding:"13px 16px",textAlign:"left",color:"#777",fontSize:11,fontWeight:700,letterSpacing:"0.08em"}}>EMPLOYEE</th>
                         {DAYS.map((d,i)=>{
                           const dh=employees.reduce((s,e)=>s+eDayH(activeWeek,e.id,i),0);
                           const isToday = !!activeWkObj && toInputDate(activeWkObj.dates[i]) === demoToday;
                           return (
-                            <th key={d} style={{padding:"12px 6px",textAlign:"center",color:"white",fontSize:13,fontWeight:700,background:isToday?T.accent:"transparent",borderRadius:isToday?"8px 8px 0 0":0}}>
-                              <div>{d}</div>
-                              <div style={{fontSize:10,color:isToday?"rgba(255,255,255,0.85)":"#777",fontWeight:isToday?700:400,marginTop:2}}>{isToday?"Today":activeWkObj?dl(activeWkObj.dates[i]):""}</div>
-                              {dh>0&&<div style={{fontSize:10,color:T.accent,fontWeight:700,marginTop:2}}>{dh}h</div>}
+                            <th key={d} style={skin?.schedule ? skin.schedule.th(T,isToday) : {padding:"12px 6px",textAlign:"center",color:"white",fontSize:13,fontWeight:700,background:isToday?T.accent:"transparent",borderRadius:isToday?"8px 8px 0 0":0}}>
+                              <div style={skin?.schedule ? skin.schedule.dayName(T,isToday) : undefined}>{d}</div>
+                              <div style={skin?.schedule ? skin.schedule.dayDate(T,isToday) : {fontSize:10,color:isToday?"rgba(255,255,255,0.85)":"#777",fontWeight:isToday?700:400,marginTop:2}}>{skin?.schedule && isToday && <span aria-hidden="true" style={skin.schedule.dot}/>}{isToday?"Today":activeWkObj?dl(activeWkObj.dates[i]):""}</div>
+                              {dh>0&&<div style={skin?.schedule ? skin.schedule.dayH(T) : {fontSize:10,color:T.accent,fontWeight:700,marginTop:2}}>{dh}h</div>}
                             </th>
                           );
                         })}
-                        <th style={{padding:"12px 8px",textAlign:"center",color:T.accent,fontSize:11,fontWeight:700,letterSpacing:"0.06em"}}>HRS</th>
+                        <th style={skin?.schedule ? skin.schedule.thHrs(T) : {padding:"12px 8px",textAlign:"center",color:T.accent,fontSize:11,fontWeight:700,letterSpacing:"0.06em"}}>HRS</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -9355,7 +9357,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                         const avail=parseFloat(emp.availableHours)||0;
                         const overAvail=avail>0&&wH>avail;
                         return (
-                          <tr key={emp.id} style={{borderBottom:`1px solid ${T.border}`,background:ei%2===0?T.surface:"#FDFCFA"}}>
+                          <tr key={emp.id} style={skin?.schedule ? skin.schedule.row(T,ei) : {borderBottom:`1px solid ${T.border}`,background:ei%2===0?T.surface:"#FDFCFA"}}>
                             <td className="emp-name-cell" style={{padding:"10px 14px",verticalAlign:"middle",minWidth:180,maxWidth:220}}>
                               <div style={{display:"flex",alignItems:"center",gap:10}}>
                                 <div style={{width:34,height:34,borderRadius:"50%",background:emp.color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:13,flexShrink:0}}>{emp.name?emp.name[0].toUpperCase():"?"}</div>
@@ -9386,13 +9388,14 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                       onDragStart={e=>{ e.dataTransfer.effectAllowed="move"; setDraggedShift({empId:emp.id,weekKey:activeWeek,dayIdx:di,shift}); }}
                                       onDragEnd={()=>{ setDraggedShift(null); setDragOverCell(null); }}>
                                       <div className="shift-badge" onClick={()=>setOpenCell({empId:emp.id,weekKey:activeWeek,dayIdx:di})}
-                                        style={{background:emp.color,color:"white",borderRadius:10,padding:"8px 6px",cursor:"grab",fontSize:11,lineHeight:1.4,transition:"opacity 0.12s",opacity:draggedShift?.empId===emp.id&&draggedShift?.dayIdx===di?0.4:1,minHeight:46,display:"flex",flexDirection:"column",justifyContent:"center"}}>
-                                        <div style={{background:"rgba(255,255,255,0.22)",borderRadius:4,padding:"2px 6px",fontSize:9,fontWeight:800,marginBottom:4,letterSpacing:"0.05em",color:"white"}}>
-                                          {types.length>1?`${st.label} +${types.length-1}`:st.label.toUpperCase()}
+                                        style={skin?.schedule ? skin.schedule.shift(T, st.color, draggedShift?.empId===emp.id&&draggedShift?.dayIdx===di) : {background:emp.color,color:"white",borderRadius:10,padding:"8px 6px",cursor:"grab",fontSize:11,lineHeight:1.4,transition:"opacity 0.12s",opacity:draggedShift?.empId===emp.id&&draggedShift?.dayIdx===di?0.4:1,minHeight:46,display:"flex",flexDirection:"column",justifyContent:"center"}}>
+                                        <div style={skin?.schedule ? skin.schedule.chip(T) : {background:"rgba(255,255,255,0.22)",borderRadius:4,padding:"2px 6px",fontSize:9,fontWeight:800,marginBottom:4,letterSpacing:"0.05em",color:"white"}}>
+                                          {types.length>1?`${st.label} +${types.length-1}`:(skin?.schedule ? st.label : st.label.toUpperCase())}
                                         </div>
+                                        {skin?.schedule ? <div style={skin.schedule.time}>{fmt(shift.start)}–{fmt(shift.end)}</div> : <>
                                         <div style={{fontWeight:800,fontSize:12}}>{fmt(shift.start)}</div>
-                                        <div style={{opacity:0.85,fontSize:11}}>–{fmt(shift.end)}</div>
-                                        <div style={{fontWeight:800,fontSize:13,marginTop:3}}>{h}h</div>
+                                        <div style={{opacity:0.85,fontSize:11}}>–{fmt(shift.end)}</div></>}
+                                        <div style={skin?.schedule ? skin.schedule.hrsLine(T) : {fontWeight:800,fontSize:13,marginTop:3}}>{h}h</div>
                                         {shift.notes&&<div style={{fontSize:10,opacity:0.8,marginTop:2}}>📝</div>}
                                       </div>
                                       <button onClick={()=>{setShift(activeWeek,emp.id,di,null);setOpenCell(null);}}
@@ -9429,19 +9432,19 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                               );
                             })}
                             <td style={{padding:"12px 8px",textAlign:"center",verticalAlign:"middle"}}>
-                              <div style={{fontWeight:800,fontSize:15,color:overAvail||wH>40?"#C0392B":T.text}}>{wH}h</div>
-                              {avail>0&&<div style={{fontSize:10,color:overAvail?"#C0392B":wH>=avail*0.85?"#E8A93A":T.sub,fontWeight:600,marginTop:1}}>/{avail}h</div>}
+                              <div style={{fontWeight:800,fontSize:15,color:overAvail||wH>40?(skin?.schedule ? skin.schedule.warn(T) : "#C0392B"):T.text}}>{wH}h</div>
+                              {avail>0&&<div style={{fontSize:10,color:overAvail?(skin?.schedule ? skin.schedule.warn(T) : "#C0392B"):wH>=avail*0.85?"#E8A93A":T.sub,fontWeight:600,marginTop:1}}>/{avail}h</div>}
                               <div style={{fontSize:11,color:T.accent,fontWeight:700,marginTop:2}}>${wP.toFixed(0)}</div>
                               {overAvail&&<div style={{fontSize:9,color:UI.bad,fontWeight:800,marginTop:2}}>OVER</div>}
-                              {!overAvail&&wH>40&&<div style={{fontSize:9,color:UI.bad,fontWeight:700,marginTop:2}}>OT</div>}
+                              {!overAvail&&wH>40&&<div style={{fontSize:9,color:skin?.schedule ? skin.schedule.warn(T) : UI.bad,fontWeight:skin?.schedule ? 800 : 700,marginTop:2}}>{skin?.schedule ? "OVERTIME" : "OT"}</div>}
                             </td>
                           </tr>
                         );
                       })}
                     </tbody>
                     <tfoot>
-                      <tr style={{background:T.dark}}>
-                        <td style={{padding:"13px 16px",color:"#777",fontWeight:700,fontSize:11,letterSpacing:"0.06em"}}>TOTALS</td>
+                      <tr style={{background:skin?.schedule ? "transparent" : T.dark}}>
+                        <td style={{padding:"13px 16px",color:skin?.schedule ? skin.schedule.thEmp(T).color : "#777",fontWeight:700,fontSize:11,letterSpacing:"0.06em"}}>TOTALS</td>
                         {DAYS.map((_,i)=>{
                           const dh=employees.reduce((s,e)=>s+eDayH(activeWeek,e.id,i),0);
                           const dp=employees.reduce((s,e)=>s+eDayP(activeWeek,e,i),0);
@@ -9462,6 +9465,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     </tfoot>
                   </table>
                 </div>}
+                {skin?.schedule && activeWeek && <div style={skin.schedule.legend(T)}>{SHIFT_TYPES.map(st=><span key={st.id} style={{display:"inline-flex",alignItems:"center",gap:7}}><span aria-hidden="true" style={{width:4,height:14,borderRadius:2,background:st.color}}/>{st.label}</span>)}</div>}
                 {activeWeek && <div style={{marginTop:8,fontSize:11,color:T.sub,textAlign:"center"}}>Tap <strong>+</strong> to add a shift · Tap a shift to edit · Tap <strong>×</strong> to remove · <strong>Drag</strong> a shift to move it</div>}
               </>}
             </>}
