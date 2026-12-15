@@ -597,7 +597,7 @@ const WeatherIcon = ({ c, text, day=true, size=20, color="#6B7B6E", sun="#E0A526
 };
 
 const Card = ({ children, style={}, T }) => (
-  <div style={{ background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, overflow:"visible", ...style }}>
+  <div className="sw-card" style={{ background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, overflow:"visible", ...style }}>
     {children}
   </div>
 );
@@ -10769,9 +10769,10 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
               </button>
             );
             return (
-              <div style={{paddingBottom:20}}>
+              <div className={skin?.settings ? "vset" : undefined} style={{paddingBottom:20}}>
+                {skin?.settings && <style>{skin.settings.css(T)}</style>}
                 <div style={{marginBottom:14}}>
-                  <h2 style={{margin:"0 0 2px", fontSize:22, fontWeight:800, color:T.text}}>Settings</h2>
+                  <h2 className="vset-h" style={{margin:"0 0 2px", fontSize:22, fontWeight:800, color:T.text}}>Settings</h2>
                   <p style={{margin:0, fontSize:13, color:T.sub}}>Pick a category, then a section to edit.</p>
                 </div>
                 <div className={`sw-settings sw-set-lvl${level}`} style={{display:"grid",gridTemplateColumns:"230px 270px minmax(0,1fr)",background:T.surface,border:`1px solid ${T.border}`,borderRadius:16,overflow:"hidden",minHeight:620}}>
@@ -10780,9 +10781,9 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     {SETTING_SECTIONS.map(s => {
                       const on = s.id === curSec;
                       return (
-                        <button key={s.id} onClick={()=>{ setSettingsSection(s.id); setSettingsFolder(null); }} aria-current={on ? "true" : undefined}
+                        <button key={s.id} className={skin?.settings ? "vset-cat"+(on?" on":"") : undefined} onClick={()=>{ setSettingsSection(s.id); setSettingsFolder(null); }} aria-current={on ? "true" : undefined}
                           style={{width:"100%",display:"flex",alignItems:"center",gap:11,padding:"10px 12px",borderRadius:10,border:"none",background:on?T.accent:"transparent",color:on?"white":T.text,fontFamily:"inherit",textAlign:"left",cursor:"pointer"}}>
-                          <span style={{width:32,height:32,borderRadius:8,background:on?"rgba(255,255,255,0.18)":T.muted,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,flexShrink:0}}>{s.icon}</span>
+                          <span className={skin?.settings ? "vset-ic" : undefined} style={{width:32,height:32,borderRadius:8,background:on?"rgba(255,255,255,0.18)":T.muted,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,flexShrink:0}}>{skin?.settings ? skin.settings.icon(s.id, s.icon) : s.icon}</span>
                           <span style={{minWidth:0}}>
                             <span style={{display:"block",fontSize:14,fontWeight:700}}>{s.label}</span>
                             <span className="sw-set-catsub" style={{display:"none",fontSize:11.5,color:on?"rgba(255,255,255,0.8)":T.sub,marginTop:1}}>{s.sub}</span>
@@ -10798,7 +10799,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     {folders.map(f => {
                       const on = f.id === curFolder;
                       return (
-                        <button key={f.id} onClick={()=>{ if (!settingsSection || settingsSection==="hours") setSettingsSection(curSec); setSettingsFolder(f.id); }} aria-current={on ? "true" : undefined}
+                        <button key={f.id} className={skin?.settings ? "vset-fol"+(on?" on":"") : undefined} onClick={()=>{ if (!settingsSection || settingsSection==="hours") setSettingsSection(curSec); setSettingsFolder(f.id); }} aria-current={on ? "true" : undefined}
                           style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"11px 12px",borderRadius:10,border:`1px solid ${on?T.accent:"transparent"}`,background:on?T.accent+"14":"transparent",fontFamily:"inherit",textAlign:"left",cursor:"pointer"}}>
                           <span style={{minWidth:0}}>
                             <span style={{display:"block",fontSize:14,fontWeight:700,color:T.text}}>{f.label}</span>
@@ -10812,7 +10813,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   {/* Column 3 — details */}
                   <section className="sw-set-col3" aria-label={curFolderDef?.label} style={{padding:"20px 24px",minWidth:0}}>
                     {backBtn(()=>setSettingsFolder(null), curSecDef?.label || "Back")}
-                    {curSec !== "roster" && <h3 style={{margin:"0 0 14px",fontSize:18,fontWeight:800,color:T.text}}>{curFolderDef?.label}</h3>}
+                    {curSec !== "roster" && <h3 className="vset-h3" style={{margin:"0 0 14px",fontSize:18,fontWeight:800,color:T.text}}>{curFolderDef?.label}</h3>}
                 {/* GENERAL */}
                 {curSec==="general" && (
                   <div style={{display:"flex", flexDirection:"column", gap:11}}>
@@ -10839,8 +10840,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           const changed = addrDraft && JSON.stringify(addrDraft) !== JSON.stringify(bizAddress);
                           const has = bizAddress.line || bizAddress.zip;
                           const status = !has ? null
-                            : weatherInfo.status === "not_found" ? { c:"#A93226", t:"We couldn't find that address. Check the street and ZIP, then save again." }
-                            : weatherInfo.latestDate ? { c:"#2D6A4F", t:`Weather tracking is on · last recorded ${dl(weatherInfo.latestDate)}` }
+                            : weatherInfo.status === "not_found" ? { c:(skin?.settings ? skin.settings.bad(T) : "#A93226"), t:"We couldn't find that address. Check the street and ZIP, then save again." }
+                            : weatherInfo.latestDate ? { c:(skin?.settings ? skin.settings.good(T) : "#2D6A4F"), t:`Weather tracking is on · last recorded ${dl(weatherInfo.latestDate)}` }
                             : { c:T.sub, t:"Looking up weather for this address…" };
                           return (
                             <div style={{display:"flex",flexDirection:"column",gap:8}}>
@@ -10932,13 +10933,13 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
                     {gf("appearance") && (
                     <div>
-                      <div style={{fontSize:13, fontWeight:800, color:T.text, marginBottom:4, paddingLeft:2}}>Appearance</div>
+                      {!skin?.settings && <div style={{fontSize:13, fontWeight:800, color:T.text, marginBottom:4, paddingLeft:2}}>Appearance</div>}
                       <div style={{fontSize:12, color:T.sub, marginBottom:12, paddingLeft:2}}>Choose a color scheme.</div>
-                      <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                      <div className={skin?.settings ? "vset-themes" : undefined} style={{display:"flex",flexDirection:"column",gap:10}}>
                         {Object.values(THEMES).map(theme => {
                           const isActive = themeId === theme.id;
                           return (
-                            <div key={theme.id} onClick={() => setThemeId(theme.id)}
+                            <div key={theme.id} className={skin?.settings ? "vset-theme"+(isActive?" on":"") : undefined} onClick={() => setThemeId(theme.id)}
                               style={{borderRadius:T.radius, overflow:"hidden", cursor:"pointer", border:`2px solid ${isActive?T.accent:T.border}`, boxShadow:isActive?`0 0 0 3px ${T.accent}28`:T.shadow, background:T.surface, transition:"all 0.15s"}}>
                               <div style={{background:theme.dark, padding:"9px 12px", display:"flex", alignItems:"center", gap:8}}>
                                 <div style={{width:18,height:18,background:theme.accent,borderRadius:4,fontSize:9,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>📅</div>
@@ -11018,14 +11019,14 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                         {datePick("close","Closes")}
                       </div>
                       {season.on && (
-                        <div role="status" style={{background:si.open?T.accent+"12":"#F6EEE3",border:`1px solid ${si.open?T.accent+"40":"#E8D6BD"}`,borderRadius:12,padding:"12px 14px",fontSize:13.5,lineHeight:1.5,color:T.text}}>
+                        <div role="status" style={{background:si.open?T.accent+"12":(skin?.settings ? skin.settings.warnBg(T) : "#F6EEE3"),border:`1px solid ${si.open?T.accent+"40":(skin?.settings ? skin.settings.warnLn(T) : "#E8D6BD")}`,borderRadius:12,padding:"12px 14px",fontSize:13.5,lineHeight:1.5,color:T.text}}>
                           {si.open
                             ? <><strong>Open now.</strong> This season closes {fmtLongDate(si.closes)}.</>
                             : <><strong>Closed now.</strong> Reopens {fmtLongDate(si.reopens)}. Last season ran {fmtLongDate(si.last.start)} – {fmtLongDate(si.last.end)} ({si.last.weeks} weeks).</>}
                         </div>
                       )}
                       {season.on && season.open === season.close && (
-                        <div style={{fontSize:12.5,color:"#A93226"}}>Opens and closes on the same day — pick different dates.</div>
+                        <div style={{fontSize:12.5,color:(skin?.settings ? skin.settings.bad(T) : "#A93226")}}>Opens and closes on the same day — pick different dates.</div>
                       )}
                       <div>
                         <div style={{fontSize:12,fontWeight:800,letterSpacing:"0.06em",textTransform:"uppercase",color:T.sub,marginBottom:8}}>What this changes</div>
@@ -11056,8 +11057,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             {/* Day + toggle */}
                             <div style={{display:"flex",alignItems:"center",gap:10,minWidth:110}}>
                               <button onClick={()=>{ const next={...(businessHours[di]||{open:'09:00',close:'17:00'}),closed:!h.closed}; setBusinessHours(p=>({...p,[di]:next})); if(bizId) dbUpsert('business_hours',[{business_id:bizId,day_index:di,open_time:next.closed?null:next.open,close_time:next.closed?null:next.close,is_closed:!!next.closed}]).catch(()=>{}); }}
-                                style={{width:36,height:20,borderRadius:10,background:h.closed?"#E0DAD2":"#4CAF7D",border:"none",cursor:"pointer",position:"relative",transition:"background 0.2s",flexShrink:0}}>
-                                <div style={{position:"absolute",top:2,left:h.closed?2:18,width:16,height:16,borderRadius:"50%",background:"white",transition:"left 0.2s",boxShadow:"0 1px 3px rgba(0,0,0,0.2)"}}/>
+                                style={{width:36,height:20,borderRadius:10,background:skin?.settings ? skin.settings.toggle(T,h.closed) : (h.closed?"#E0DAD2":"#4CAF7D"),border:"none",cursor:"pointer",position:"relative",transition:"background 0.2s",flexShrink:0}}>
+                                <div style={{position:"absolute",top:2,left:h.closed?2:18,width:16,height:16,borderRadius:"50%",background:skin?.settings ? (h.closed ? T.sub : skin.settings.knob(T)) : "white",transition:"left 0.2s",boxShadow:"0 1px 3px rgba(0,0,0,0.2)"}}/>
                               </button>
                               <span style={{fontWeight:700,fontSize:13,color:h.closed?T.sub:T.text,minWidth:36}}>{DAY_FULL[di].slice(0,3)}</span>
                               {h.closed && <span style={{fontSize:10,color:T.sub,fontWeight:600,background:T.muted,borderRadius:4,padding:"1px 6px"}}>Closed</span>}
@@ -11228,7 +11229,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       const stat = (label, value, sub, warn) => (
                         <div style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:10,padding:"10px 12px",display:"flex",flexDirection:"column",gap:2,minWidth:0}}>
                           <span style={{fontSize:11.5,fontWeight:600,color:T.sub}}>{label}</span>
-                          <span style={{fontSize:16,fontWeight:800,color:warn?"#A93226":T.text}}>{value}</span>
+                          <span style={{fontSize:16,fontWeight:800,color:warn?(skin?.settings ? skin.settings.bad(T) : "#A93226"):T.text}}>{value}</span>
                           {sub && <span style={{fontSize:11,color:T.sub}}>{sub}</span>}
                         </div>
                       );
@@ -11311,7 +11312,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                   <input type="password" inputMode="numeric" maxLength={4} value={emp.pin||""} onChange={e=>updEmp(emp.id,{pin:e.target.value.replace(/[^0-9]/g,"").slice(0,4)})} placeholder="Set a 4-digit PIN"
                                     style={{width:"100%",border:`2px solid ${emp.pin?T.accent:T.border}`,borderRadius:8,padding:"9px 11px",fontSize:16,outline:"none",background:T.surface,letterSpacing:"0.2em",transition:"border 0.15s"}}/>
                                   {emp.pin && emp.pin.length !== 4
-                                    ? <div role="alert" style={{fontSize:10,color:"#A93226",marginTop:6,fontWeight:700}}>PIN must be exactly 4 digits — this one won't work on the kiosk.</div>
+                                    ? <div role="alert" style={{fontSize:10,color:(skin?.settings ? skin.settings.bad(T) : "#A93226"),marginTop:6,fontWeight:700}}>PIN must be exactly 4 digits — this one won't work on the kiosk.</div>
                                     : <div style={{fontSize:10,color:T.sub,marginTop:6}}>Employee enters this 4-digit PIN on the kiosk screen to clock in and out.</div>}
                                 </div>
                                 <div style={{marginBottom:14}}>
@@ -11368,7 +11369,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap",paddingTop:16,borderTop:`1px solid ${T.border}`}}>
                               <div style={{display:"flex",flexDirection:"column",gap:4}}>
                                 <button onClick={()=>deactivateEmp(emp)} disabled={exitBusy}
-                                  style={{height:44,padding:"0 16px",borderRadius:10,border:"1.5px solid #E7C4BF",background:T.surface,color:"#A93226",fontSize:14,fontWeight:700,cursor:"pointer",opacity:exitBusy?0.6:1}}>
+                                  style={{height:44,padding:"0 16px",borderRadius:10,border:"1.5px solid #E7C4BF",background:T.surface,color:(skin?.settings ? skin.settings.bad(T) : "#A93226"),fontSize:14,fontWeight:700,cursor:"pointer",opacity:exitBusy?0.6:1}}>
                                   {exitBusy ? "Building exit summary…" : `Offboard ${(emp.name||"employee").split(" ")[0]}…`}
                                 </button>
                                 <button onClick={()=>{ if(window.confirm(`Delete ${emp.name||"this employee"} completely? Use this only for someone added by mistake — their shifts are deleted too and nothing is kept.`)) rmEmp(emp.id); }}
@@ -11517,7 +11518,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   const scheduledEmps = employees.filter(e => eWkH(wk.key,e.id) > 0);
 
                   return (
-                    <div style={{background:"#F4F5F2",margin:"-16px",padding:"16px",minHeight:"100%"}}>
+                    <div className="vset-keep" style={{background:"#F4F5F2",margin:"-16px",padding:"16px",minHeight:"100%"}}>
                       {/* Controls bar */}
                       <Card T={T} style={{padding:"13px 16px",marginBottom:16,overflow:"visible"}}>
                         <div style={{display:"flex",gap:12,flexWrap:"wrap",alignItems:"flex-end"}}>
@@ -11893,7 +11894,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     <Card T={T} style={{padding:"14px 16px"}}>
                       <SectionLabel T={T}>Import Backup</SectionLabel>
                       <p style={{margin:"0 0 12px", fontSize:12, color:T.sub, lineHeight:1.5}}>Restore from a previously exported file. Your current data will be replaced.</p>
-                      <label style={{display:"block",width:"100%",background:"#EBF5FF",color:"#3A9BE8",border:"1.5px solid #3A9BE830",borderRadius:9,padding:"12px 0",fontWeight:700,fontSize:13,cursor:"pointer",textAlign:"center"}}>
+                      <label style={{display:"block",width:"100%",...(skin?.settings ? skin.settings.ghostFile(T) : {background:"#EBF5FF",color:"#3A9BE8",border:"1.5px solid #3A9BE830"}),borderRadius:9,padding:"12px 0",fontWeight:700,fontSize:13,cursor:"pointer",textAlign:"center"}}>
                         Import Backup File
                         <input type="file" accept=".json" onChange={e=>{importData(e.target.files[0]);e.target.value="";}} style={{display:"none"}}/>
                       </label>

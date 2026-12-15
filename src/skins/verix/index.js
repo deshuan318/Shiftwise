@@ -9,6 +9,7 @@ import VerixPage from "./VerixPage.jsx";
 import schedule from "./schedule.js";
 import coverage from "./coverage.js";
 import insights from "./insights.js";
+import settings from "./settings.js";
 
 export default {
   id: "verix",
@@ -19,5 +20,6 @@ export default {
   schedule,
   coverage,
   insights,
+  settings,
   // Next: Dashboard charts
 };
