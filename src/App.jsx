@@ -7582,11 +7582,11 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
   timePickerImpl.current = TimePickerModal;
 
   const TABS = [
+    {key:"verix",       icon:"✦",  label:"Verix"},
     {key:"grid",        icon:"📋", label:"Schedule"},
     {key:"coverage",    icon:"🚨", label:"Coverage"},
     {key:"insights",    icon:"🧠", label:"Insights"},
     {key:"dashboard",   icon:"💵", label:"Dashboard"},
-    {key:"verix",       icon:"✦",  label:"Verix"},
     {key:"settings",    icon:"⚙️", label:"Settings"},
     ...(isDemoBiz ? [] : [{key:"feedback", icon:"💬", label:"Feedback"}]),
   ];
