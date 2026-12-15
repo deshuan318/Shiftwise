@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useCallback, Fragment } from "react";
 import { listChips, answerChip } from "./verixBank.js";
+import VerixTab from "./VerixTab.jsx";
 import { buildVerixPayload } from "./verixPayload.js";
 import { logVerixQuery, monthlyQueryCount } from "./verixLog.js";
 import {
@@ -1504,7 +1505,7 @@ export default function App() {
     // URL hash. The "always open to the scheduler" behavior belongs to the
     // actual sign-in action (see handleSignIn), not every page load.
     const hash = window.location.hash.replace("#","");
-    const valid = ["grid","coverage","insights","dashboard","recognition","settings","feedback"];
+    const valid = ["grid","coverage","insights","dashboard","recognition","settings","feedback","verix"];
     return valid.includes(hash) ? hash : "grid";
   });
   const [themeId,     setThemeId]     = useState(() => { try { const t = localStorage.getItem("sw_theme"); return t && THEMES[t] ? t : "fieldwork"; } catch { return "fieldwork"; } });
@@ -2448,7 +2449,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
   // Listen for browser back/forward
   useEffect(() => {
     const onPop = (e) => {
-      const valid = ["grid","coverage","insights","dashboard","recognition","settings","feedback"];
+      const valid = ["grid","coverage","insights","dashboard","recognition","settings","feedback","verix"];
       const t = e.state?.tab || window.location.hash.replace("#","");
       if (valid.includes(t)) setTab(t);
     };
@@ -2862,6 +2863,11 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       });
       return a;
     } catch (e) { console.warn("Verix answer failed:", e); return null; }
+  }
+
+  // Typed text the bank can't answer: logged so you can see what owners ask for.
+  async function verixLogTyped(question) {
+    if (bizId) logVerixQuery({ dbGet, dbPost, dbPatch }, { businessId: bizId, question, source: "typed", answer: null, used: [], fellBack: true, ok: false });
   }
 
   async function verixMonthlyCount() {
@@ -7580,6 +7586,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
     {key:"coverage",    icon:"🚨", label:"Coverage"},
     {key:"insights",    icon:"🧠", label:"Insights"},
     {key:"dashboard",   icon:"💵", label:"Dashboard"},
+    {key:"verix",       icon:"✦",  label:"Verix"},
     {key:"settings",    icon:"⚙️", label:"Settings"},
     ...(isDemoBiz ? [] : [{key:"feedback", icon:"💬", label:"Feedback"}]),
   ];
@@ -11758,6 +11765,9 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             </div>
           </>
         )}
+
+        {/* VERIX TAB */}
+        {tab==="verix" && <VerixTab T={T} loadChips={verixListChips} askChip={verixAskChip} monthlyCount={verixMonthlyCount} logTyped={verixLogTyped}/>}
 
         {/* FEEDBACK TAB */}
         {tab==="feedback" && !isDemoBiz && <FeedbackTab bizId={bizId} T={T} Card={Card} showToast={showToast} showError={showError} friendlyError={friendlyError} addAudit={addAudit} getSession={getSession} dbPost={dbPost}/>}
