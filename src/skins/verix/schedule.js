@@ -13,6 +13,26 @@ export default {
       .vsch .add-shift-btn{color:${k.sub} !important;border-radius:12px !important}
       .vsch .add-shift-btn:hover{border-color:rgba(34,197,94,.7) !important;background:rgba(34,197,94,.08) !important;color:${k.good} !important}
       .vsch .shift-badge:hover{filter:brightness(${d ? 1.18 : 0.97})}
+      .vsch .controls-bar{align-items:center;padding:0 0 16px !important;gap:10px !important}
+      .vsch .controls-bar > *{order:5}
+      .vsch .controls-bar > .sw-title{order:0}
+      .vsch .controls-bar > :nth-child(4){order:1}
+      .vsch .controls-bar > :nth-child(2){order:2}
+      .vsch .controls-bar > :nth-child(3){order:3}
+      .vsch .sw-datebar{background:transparent !important;border:none !important;box-shadow:none !important;padding:0 !important;gap:8px !important}
+      .vsch .sw-dpick{display:none !important}
+      .vsch .sw-datebar button{background:transparent !important;border:1px solid ${k.mode === "dark" ? "rgba(247,244,238,.14)" : "rgba(28,43,34,.16)"} !important;color:${k.ink} !important;border-radius:999px !important;height:40px !important;min-width:40px;padding:0 16px !important;opacity:1 !important;font-size:13.5px !important;font-weight:700 !important}
+      .vsch .sw-datebar button:first-child,.vsch .sw-datebar button:nth-child(3){width:40px;padding:0 !important}
+      .vsch .sw-datebar button:disabled{color:${k.sub} !important}
+      .vsch .sw-ghost{background:transparent !important;border:1px solid ${k.mode === "dark" ? "rgba(247,244,238,.14)" : "rgba(28,43,34,.16)"} !important;color:${k.ink} !important;border-radius:999px !important;height:42px !important;padding:0 18px !important;font-size:13.5px !important}
+      .vsch .sw-ghost:hover{background:${k.faint} !important}
+      .vsch .sw-pub{background:#22C55E !important;color:${k.onAccent} !important;border-radius:999px !important;height:42px !important;padding:0 22px !important;font-size:13.5px !important;box-shadow:0 0 22px rgba(34,197,94,.35)}
+      .vsch .add-shift-btn{font-size:0 !important;border-color:transparent !important}
+      .vsch .add-shift-btn::after{content:"\\00B7";font-size:24px;line-height:1;color:${k.sub}}
+      .vsch .add-shift-btn:hover::after{content:"+";color:${k.good}}
+      .vsch .vsch-x{opacity:0;transition:opacity .12s}
+      .vsch .vsch-sh:hover .vsch-x,.vsch .vsch-x:focus{opacity:1}
+      @media (hover:none){.vsch .vsch-x{opacity:.85}}
       @media (prefers-reduced-motion:reduce){.vsch *{transition:none !important}}`;
   },
   subTab(T, on) {
@@ -27,7 +47,7 @@ export default {
       backgroundImage: first ? `radial-gradient(120% 150% at 0% 0%, rgba(34,197,94,${(k.glow * 0.55).toFixed(2)}) 0%, rgba(34,197,94,0) 62%)` : "none",
       position: "relative", minWidth: 0, display: "flex", flexDirection: "column" };
   },
-  wrap(T) { const k = tok(T); return { borderRadius: 20, background: k.surf, border: `1px solid ${k.line}`, boxShadow: k.edge }; },
+  wrap(T) { const k = tok(T); return { borderRadius: 20, background: k.surf, border: `1px solid ${k.line}`, boxShadow: k.edge, padding: "6px 14px 8px" }; },
   table() { return { borderCollapse: "collapse", width: "100%", background: "transparent", minWidth: 760, tableLayout: "fixed" }; },
   thEmp(T) { return { padding: "15px 16px", textAlign: "left", color: tok(T).sub, fontSize: 11, fontWeight: 800, letterSpacing: "0.1em" }; },
   th(T, today) { return { padding: "12px 6px", textAlign: "center", background: today ? "rgba(34,197,94,.12)" : "transparent", borderRadius: today ? "14px 14px 0 0" : 0 }; },
@@ -37,16 +57,37 @@ export default {
   dot: { width: 6, height: 6, borderRadius: "50%", background: "#22C55E", boxShadow: "0 0 8px #22C55E", flexShrink: 0 },
   thHrs(T) { return { padding: "12px 8px", textAlign: "center", color: tok(T).sub, fontSize: 11, fontWeight: 800, letterSpacing: "0.1em" }; },
   alt(T) { return tok(T).mode === "dark" ? "rgba(247,244,238,0.03)" : "rgba(28,43,34,0.035)"; },
-  row(T, i) { const k = tok(T); return { borderBottom: `1px solid ${k.line}`, background: i % 2 ? this.alt(T) : "transparent" }; },
+  row(T, i) { const k = tok(T); return { borderBottom: `1px solid ${k.line}`, background: "transparent" }; },
   shift(T, color, dragging) {
     const k = tok(T), c = color || "#22C55E";
-    return { background: tint(c, k.mode === "dark" ? "30" : "26"), color: k.ink, borderRadius: 12, padding: "8px 10px", cursor: "grab",
+    return { background: tint(c, k.mode === "dark" ? "26" : "22"), color: k.ink, borderRadius: 10, padding: "8px 10px", cursor: "grab",
       fontSize: 11, lineHeight: 1.35, transition: "opacity .12s, filter .12s", opacity: dragging ? 0.4 : 1, minHeight: 48,
       display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", textAlign: "left", boxShadow: `inset 3px 0 0 ${c}` };
   },
-  time: { fontWeight: 800, fontSize: 13, order: 1 },
+  time: { fontWeight: 800, fontSize: 14, order: 1 },
   chip(T) { return { order: 2, fontSize: 10.5, fontWeight: 600, color: tok(T).sub, marginTop: 1 }; },
   hrsLine(T) { return { order: 3, fontWeight: 700, fontSize: 11, color: tok(T).sub, marginTop: 2 }; },
+  title: {
+    wrap: { position: "relative", marginRight: 12, minWidth: 0 },
+    kicker(T) { return { fontSize: 13, color: tok(T).sub, fontWeight: 600 }; },
+    range(T) { return { fontSize: 30, fontWeight: 800, letterSpacing: -0.5, color: tok(T).ink, lineHeight: 1.15, whiteSpace: "nowrap" }; },
+  },
+  seg(T) { const k = tok(T); return { display: "inline-flex", gap: 2, padding: 3, borderRadius: 999, background: k.surf, border: `1px solid ${k.line}` }; },
+  segBtn(T, on) { const k = tok(T), d = k.mode === "dark";
+    return { border: "none", cursor: "pointer", borderRadius: 999, padding: "9px 18px", fontSize: 13.5, fontWeight: 700,
+      background: on ? (d ? "#1C2B22" : "#E4F0E6") : "transparent", color: on ? k.ink : k.sub }; },
+  avatar(T) { const k = tok(T), d = k.mode === "dark";
+    return { width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+      background: d ? "#16231B" : "#E4F0E6", color: k.good, fontWeight: 800, fontSize: 12, letterSpacing: 0.3,
+      boxShadow: d ? "inset 0 1px 0 rgba(247,244,238,.08)" : "0 0 0 1px rgba(28,43,34,.08)" }; },
+  initials(name) { const w = String(name || "?").trim().split(/\s+/); return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0][1] || ""))).toUpperCase(); },
+  dayNum(T, today) { const k = tok(T); return { fontSize: 22, fontWeight: 700, marginTop: 1, color: today ? k.good : k.ink, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, lineHeight: 1.2 }; },
+  costLabel(T) { return { padding: "14px 16px", color: tok(T).sub, fontWeight: 800, fontSize: 11, letterSpacing: "0.08em", lineHeight: 1.7 }; },
+  cost(T) { return { fontWeight: 800, fontSize: 15, color: tok(T).ink, fontVariantNumeric: "tabular-nums" }; },
+  bar(T, pct, low) { const k = tok(T);
+    return { track: { height: 4, borderRadius: 2, background: k.faint, margin: "7px 8px 6px", overflow: "hidden" },
+             fill: { height: "100%", width: Math.max(0, Math.min(100, pct)) + "%", borderRadius: 2, background: low ? k.warn : k.lineStroke } }; },
+  perHr(T, low) { const k = tok(T); return { fontSize: 12.5, fontWeight: low ? 700 : 500, color: low ? k.warn : k.sub, fontVariantNumeric: "tabular-nums" }; },
   warn(T) { return tok(T).warn; },
   legend(T) { return { display: "flex", gap: 20, flexWrap: "wrap", padding: "12px 4px 0", fontSize: 12.5, color: tok(T).sub, fontWeight: 600 }; },
 };

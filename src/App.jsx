@@ -8985,9 +8985,17 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
               <Card T={T} style={{marginBottom:14,padding:0,overflow:"visible",position:"relative",zIndex:300,background:"transparent",boxShadow:"none"}}>
                 {/* UI Batch 6 — Option B: controls row + always-visible budget/checks strip */}
                 <div className="controls-bar" style={{display:"flex",gap:14,alignItems:"center",flexWrap:"wrap",padding:"0 0 12px"}}>
+                  {skin?.schedule && <div className="sw-title" style={skin.schedule.title.wrap}>
+                    <div style={skin.schedule.title.kicker(T)}>Schedule</div>
+                    <div style={skin.schedule.title.range(T)}>{activeWeek ? `${dl(weekDatesFromSunday(activeWeek)[0])} – ${dl(weekDatesFromSunday(activeWeek)[6])}` : "Select a week"}</div>
+                    <input type="date" aria-label="Choose a week" value={activeWeek?toInputDate(weekDatesFromSunday(activeWeek)[0]):""} onChange={e=>{ const s=getSunday(e.target.value); setWk1Start(s); setActiveWeek(s); setPrintWeek(s); }}
+                      style={{opacity:0,position:"absolute",inset:0,cursor:"pointer",width:"100%",height:"100%"}}/>
+                  </div>}
                   <div>
-                    <div style={{display:"flex",gap:5}}>
-                      {[["daily","Day"],["weekly","Week"],["monthly","Month"]].map(([v,lbl])=>(
+                    <div style={skin?.schedule ? skin.schedule.seg(T) : {display:"flex",gap:5}}>
+                      {[["daily","Day"],["weekly","Week"],["monthly","Month"]].map(([v,lbl])=> skin?.schedule ? (
+                        <button key={v} type="button" onClick={()=>setSchedView(v)} aria-pressed={schedView===v} style={skin.schedule.segBtn(T,schedView===v)}>{lbl}</button>
+                      ) : (
                         <Pill key={v} T={T} active={schedView===v} onClick={()=>setSchedView(v)}>{lbl}</Pill>
                       ))}
                     </div>
@@ -8996,7 +9004,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     <div className="sw-datebar" style={{display:"flex",alignItems:"center",gap:6,background:T.muted,border:`1px solid ${T.border}`,borderRadius:12,padding:4,boxShadow:"inset 0 1px 0 rgba(255,255,255,0.6)"}}>
                       <button onClick={()=>{ const prev=getSunday(addDays(activeWeek||wk1Start,-7)); setWk1Start(prev); setActiveWeek(prev); setPrintWeek(prev); }}
                         style={{background:T.surface,border:`1px solid ${T.border}`,borderRadius:8,width:34,height:36,fontSize:16,cursor:"pointer",color:T.sub,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,flexShrink:0}}>‹</button>
-                      <div style={{display:"flex",alignItems:"center",borderRadius:9,overflow:"hidden",border:`2px solid ${T.accent}`,boxShadow:`0 0 0 2px ${T.accent}28`}}>
+                      <div className="sw-dpick" style={{display:"flex",alignItems:"center",borderRadius:9,overflow:"hidden",border:`2px solid ${T.accent}`,boxShadow:`0 0 0 2px ${T.accent}28`}}>
                         <div style={{background:T.accent,color:"white",padding:"8px 16px",fontWeight:700,fontSize:12,whiteSpace:"nowrap",display:"flex",alignItems:"center",justifyContent:"center",gap:6,minWidth:170,boxSizing:"border-box",fontVariantNumeric:"tabular-nums"}}>
                           <span style={{fontSize:10}}>●</span>
                           {activeWeek ? `${dl(weekDatesFromSunday(activeWeek)[0])} – ${dl(weekDatesFromSunday(activeWeek)[6])}` : "Select a week"}
@@ -9017,13 +9025,13 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   </div>
 
                   <div style={{flex:"1 1 20px"}}/>
-                  <button onClick={()=>setHistoryOpen(true)}
+                  <button className="sw-ghost" onClick={()=>setHistoryOpen(true)}
                     style={{background:T.surface,color:T.text,border:`1px solid ${T.border}`,borderRadius:8,height:36,padding:"0 14px",fontWeight:700,fontSize:12,cursor:"pointer",display:"flex",alignItems:"center",gap:6,whiteSpace:"nowrap"}}>
                     History
                     {published.length>0&&<span style={{background:T.accent,color:"white",borderRadius:10,padding:"1px 6px",fontSize:9}}>{published.length}</span>}
                   </button>
                   <div style={{position:"relative"}}>
-                    <button onClick={()=>setActionsOpen(p=>!p)}
+                    <button className="sw-ghost" onClick={()=>setActionsOpen(p=>!p)}
                       style={{background:actionsOpen?T.accent:T.muted,color:actionsOpen?"white":T.text,border:"none",borderRadius:8,height:36,padding:"0 14px",fontWeight:700,fontSize:12,cursor:"pointer",display:"flex",alignItems:"center",gap:6,whiteSpace:"nowrap"}}>
                       Actions {actionsOpen?"▲":"▼"}
                     </button>
@@ -9079,7 +9087,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     )}
                   </div>
 
-                  <button onClick={()=>{ if(window.confirm("Publish this schedule? It will be saved as a locked version in History.")) publishSchedule(); }}
+                  <button className="sw-pub" onClick={()=>{ if(window.confirm("Publish this schedule? It will be saved as a locked version in History.")) publishSchedule(); }}
                     style={{background:T.accent,color:"white",border:"none",borderRadius:8,height:36,padding:"0 16px",fontWeight:700,fontSize:12,cursor:"pointer",whiteSpace:"nowrap"}}>
                     Publish week
                   </button>
@@ -9120,6 +9128,20 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   const budgetTone = budget<=0 ? "none" : over ? "bad" : warn ? "warn" : "good";
                   const laborTone = laborPct==null ? "none" : laborPct>targetPct ? "bad" : laborPct>=targetPct-2 ? "warn" : "good";
                   const otTone = overtime.length ? "bad" : "good";
+                  const chk = (()=>{ if(!skin?.schedule || !activeWeek) return null; try {
+                    if(!Object.keys(businessHours||{}).length) return {unset:true,list:[]};
+                    const list=[];
+                    DAYS.forEach((day,di)=>{ const h=businessHours[di]; if(!h||h.closed) return;
+                      const [oh,om]=h.open.split(":").map(Number), [ch,cm]=h.close.split(":").map(Number);
+                      const openDec=oh+om/60, closeDec=ch+cm/60;
+                      const ds=employees.map(e=>schedule?.[activeWeek]?.[e.id]?.[di]).filter(Boolean).sort((a,b)=>a.start-b.start);
+                      if(!ds.length){ list.push({day,what:"no one scheduled"}); return; }
+                      if(ds[0].start>openDec+0.25) list.push({day,what:"open uncovered"});
+                      if(Math.max(...ds.map(x=>x.end))<closeDec-0.25) list.push({day,what:"close uncovered"});
+                    });
+                    return {unset:false,list};
+                  } catch(e) { return {unset:true,list:[]}; } })();
+                  const chkTone = !chk || chk.unset ? "none" : chk.list.length ? "warn" : "good";
                   const tile = (tone, first) => skin?.schedule ? skin.schedule.tile(T, TONES[tone], first) : ({background:TONES[tone].bg,backgroundImage:TONES[tone].glow||"none",borderRadius:T.radius,padding:"12px 16px",position:"relative",minWidth:0,display:"flex",flexDirection:"column"});
                   const lab = tone => ({fontSize:11,lineHeight:"16px",height:16,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.06em",color:TONES[tone].lab,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",paddingRight:22});
                   const num = tone => ({...(skin?.schedule ? {fontSize:34,lineHeight:"40px",height:40} : {fontSize:24,lineHeight:"30px",height:30}),fontWeight:800,marginTop:4,color:TONES[tone].num,fontVariantNumeric:"tabular-nums",letterSpacing:"-0.01em",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"});
@@ -9127,7 +9149,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   const pencil = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>;
                   const otNames = overtime.map(e=>`${(e.name||"Unnamed").split(" ")[0]} ${eWkH(activeWeek,e.id)}h`).join(", ");
                   return (
-                    <div className="sched-strip" style={{display:"grid",gridTemplateColumns:"minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)",gap:12}}>
+                    <div className="sched-strip" style={{display:"grid",gridTemplateColumns:skin?.schedule ? "repeat(4,minmax(0,1fr))" : "minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)",gap:12}}>
                       <div style={tile(budgetTone,true)}>
                         <label htmlFor="sw-weekly-budget" style={lab(budgetTone)}>Scheduled vs. budget</label>
                         {!editingBudget && (
@@ -9158,6 +9180,11 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                         <div style={num(otTone)}>{overtime.length===0 ? "None" : `${overtime.length} ${overtime.length===1?"person":"people"}`}</div>
                         <div style={det(otTone)}>{overtime.length===0 ? "No one over 40 hrs" : otNames}</div>
                       </div>
+                      {chk && <div style={tile(chkTone)} title={chk.list.map(g=>`${g.day}: ${g.what}`).join(", ")}>
+                        <div style={lab(chkTone)}>Checks</div>
+                        <div style={num(chkTone)}>{chk.unset ? "—" : chk.list.length===0 ? "All set" : `${chk.list.length} gap${chk.list.length===1?"":"s"}`}</div>
+                        <div style={det(chkTone)}>{chk.unset ? "Set hours in Settings" : chk.list.length===0 ? "No coverage gaps" : `${chk.list[0].day} · ${chk.list[0].what}${chk.list.length>1?` +${chk.list.length-1}`:""}`}</div>
+                      </div>}
                     </div>
                   );
                 })()}
@@ -9329,15 +9356,15 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     </colgroup>
                     <thead>
                       <tr style={{background:skin?.schedule ? "transparent" : T.dark}}>
-                        <th style={skin?.schedule ? skin.schedule.thEmp(T) : {padding:"13px 16px",textAlign:"left",color:"#777",fontSize:11,fontWeight:700,letterSpacing:"0.08em"}}>EMPLOYEE</th>
+                        <th style={skin?.schedule ? skin.schedule.thEmp(T) : {padding:"13px 16px",textAlign:"left",color:"#777",fontSize:11,fontWeight:700,letterSpacing:"0.08em"}}>{skin?.schedule ? "" : "EMPLOYEE"}</th>
                         {DAYS.map((d,i)=>{
                           const dh=employees.reduce((s,e)=>s+eDayH(activeWeek,e.id,i),0);
                           const isToday = !!activeWkObj && toInputDate(activeWkObj.dates[i]) === demoToday;
                           return (
                             <th key={d} style={skin?.schedule ? skin.schedule.th(T,isToday) : {padding:"12px 6px",textAlign:"center",color:"white",fontSize:13,fontWeight:700,background:isToday?T.accent:"transparent",borderRadius:isToday?"8px 8px 0 0":0}}>
                               <div style={skin?.schedule ? skin.schedule.dayName(T,isToday) : undefined}>{d}</div>
-                              <div style={skin?.schedule ? skin.schedule.dayDate(T,isToday) : {fontSize:10,color:isToday?"rgba(255,255,255,0.85)":"#777",fontWeight:isToday?700:400,marginTop:2}}>{skin?.schedule && isToday && <span aria-hidden="true" style={skin.schedule.dot}/>}{isToday?"Today":activeWkObj?dl(activeWkObj.dates[i]):""}</div>
-                              {dh>0&&<div style={skin?.schedule ? skin.schedule.dayH(T) : {fontSize:10,color:T.accent,fontWeight:700,marginTop:2}}>{dh}h</div>}
+                              <div style={skin?.schedule ? skin.schedule.dayNum(T,isToday) : {fontSize:10,color:isToday?"rgba(255,255,255,0.85)":"#777",fontWeight:isToday?700:400,marginTop:2}}>{skin?.schedule ? (activeWkObj ? String(dl(activeWkObj.dates[i])).split(" ").pop() : "") : (isToday?"Today":activeWkObj?dl(activeWkObj.dates[i]):"")}{skin?.schedule && isToday && <span aria-hidden="true" style={skin.schedule.dot}/>}</div>
+                              {dh>0&&!skin?.schedule&&<div style={skin?.schedule ? skin.schedule.dayH(T) : {fontSize:10,color:T.accent,fontWeight:700,marginTop:2}}>{dh}h</div>}
                             </th>
                           );
                         })}
@@ -9360,10 +9387,10 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <tr key={emp.id} style={skin?.schedule ? skin.schedule.row(T,ei) : {borderBottom:`1px solid ${T.border}`,background:ei%2===0?T.surface:"#FDFCFA"}}>
                             <td className="emp-name-cell" style={{padding:"10px 14px",verticalAlign:"middle",minWidth:180,maxWidth:220}}>
                               <div style={{display:"flex",alignItems:"center",gap:10}}>
-                                <div style={{width:34,height:34,borderRadius:"50%",background:emp.color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:13,flexShrink:0}}>{emp.name?emp.name[0].toUpperCase():"?"}</div>
+                                <div style={skin?.schedule ? skin.schedule.avatar(T) : {width:34,height:34,borderRadius:"50%",background:emp.color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:13,flexShrink:0}}>{skin?.schedule ? skin.schedule.initials(emp.name) : (emp.name?emp.name[0].toUpperCase():"?")}</div>
                                 <div style={{minWidth:0}}>
-                                  <div style={{fontWeight:700,fontSize:13,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",color:T.text}}>{emp.name||"New"}</div>
-                                  {emp.role&&<div style={{fontSize:11,color:T.sub,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",marginTop:1}}>{emp.role}</div>}
+                                  <div style={{fontWeight:skin?.schedule?600:700,fontSize:skin?.schedule?16:13,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",color:T.text}}>{emp.name||"New"}</div>
+                                  {emp.role&&!skin?.schedule&&<div style={{fontSize:11,color:T.sub,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",marginTop:1}}>{emp.role}</div>}
                                 </div>
                               </div>
                             </td>
@@ -9383,7 +9410,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                       <span style={{fontSize:9,color:T.sub,fontWeight:700,letterSpacing:"0.04em",textTransform:"uppercase"}}>Unavail.</span>
                                     </div>
                                   ) : shift ? (
-                                    <div style={{position:"relative"}}
+                                    <div className="vsch-sh" style={{position:"relative"}}
                                       draggable
                                       onDragStart={e=>{ e.dataTransfer.effectAllowed="move"; setDraggedShift({empId:emp.id,weekKey:activeWeek,dayIdx:di,shift}); }}
                                       onDragEnd={()=>{ setDraggedShift(null); setDragOverCell(null); }}>
@@ -9395,10 +9422,10 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                         {skin?.schedule ? <div style={skin.schedule.time}>{fmt(shift.start)}–{fmt(shift.end)}</div> : <>
                                         <div style={{fontWeight:800,fontSize:12}}>{fmt(shift.start)}</div>
                                         <div style={{opacity:0.85,fontSize:11}}>–{fmt(shift.end)}</div></>}
-                                        <div style={skin?.schedule ? skin.schedule.hrsLine(T) : {fontWeight:800,fontSize:13,marginTop:3}}>{h}h</div>
+                                        {!skin?.schedule && <div style={{fontWeight:800,fontSize:13,marginTop:3}}>{h}h</div>}
                                         {shift.notes&&<div style={{fontSize:10,opacity:0.8,marginTop:2}}>📝</div>}
                                       </div>
-                                      <button onClick={()=>{setShift(activeWeek,emp.id,di,null);setOpenCell(null);}}
+                                      <button className="vsch-x" aria-label="Remove shift" onClick={()=>{setShift(activeWeek,emp.id,di,null);setOpenCell(null);}}
                                         style={{position:"absolute",top:2,right:2,background:"rgba(0,0,0,0.25)",color:"white",border:"none",borderRadius:"50%",width:14,height:14,fontSize:10,cursor:"pointer",padding:0,display:"flex",alignItems:"center",justifyContent:"center",lineHeight:1}}>×</button>
                                     </div>
                                   ) : (
@@ -9434,7 +9461,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             <td style={{padding:"12px 8px",textAlign:"center",verticalAlign:"middle"}}>
                               <div style={{fontWeight:800,fontSize:15,color:overAvail||wH>40?(skin?.schedule ? skin.schedule.warn(T) : "#C0392B"):T.text}}>{wH}h</div>
                               {avail>0&&<div style={{fontSize:10,color:overAvail?(skin?.schedule ? skin.schedule.warn(T) : "#C0392B"):wH>=avail*0.85?"#E8A93A":T.sub,fontWeight:600,marginTop:1}}>/{avail}h</div>}
-                              <div style={{fontSize:11,color:T.accent,fontWeight:700,marginTop:2}}>${wP.toFixed(0)}</div>
+                              {!skin?.schedule && <div style={{fontSize:11,color:T.accent,fontWeight:700,marginTop:2}}>${wP.toFixed(0)}</div>}
                               {overAvail&&<div style={{fontSize:9,color:UI.bad,fontWeight:800,marginTop:2}}>OVER</div>}
                               {!overAvail&&wH>40&&<div style={{fontSize:9,color:skin?.schedule ? skin.schedule.warn(T) : UI.bad,fontWeight:skin?.schedule ? 800 : 700,marginTop:2}}>{skin?.schedule ? "OVERTIME" : "OT"}</div>}
                             </td>
@@ -9443,6 +9470,24 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       })}
                     </tbody>
                     <tfoot>
+                      {skin?.schedule && (()=>{
+                        const be=computeBreakEven(activeWeek), sk=skin.schedule;
+                        const dp=DAYS.map((_,i)=>employees.reduce((t,e)=>t+eDayP(activeWeek,e,i),0));
+                        const dh=DAYS.map((_,i)=>employees.reduce((t,e)=>t+eDayH(activeWeek,e.id,i),0));
+                        const maxP=Math.max(...dp,1);
+                        // sales per labor hour uses actual sales only; "low" = under 75% of this week's own average
+                        const per=DAYS.map((_,i)=>{ const d=be.days[i]; return d && !d.closed && d.isActual && d.sales>0 && dh[i]>0 ? d.sales/dh[i] : null; });
+                        const known=per.filter(v=>v!=null), avg=known.length>=3 ? known.reduce((x,y)=>x+y,0)/known.length : null;
+                        return (<tr>
+                          <td style={sk.costLabel(T)}>LABOR COST<br/>SALES / LABOR HR</td>
+                          {DAYS.map((_,i)=>{ const low=avg!=null && per[i]!=null && per[i]<avg*0.75; const bar=sk.bar(T,dp[i]/maxP*100,low);
+                            return (<td key={i} style={{padding:"12px 6px",textAlign:"center",verticalAlign:"top"}}>
+                              {dp[i]>0 ? <><div style={sk.cost(T)}>${dp[i].toFixed(0)}</div><div style={bar.track}><div style={bar.fill}/></div><div style={sk.perHr(T,low)}>{per[i]!=null ? `$${per[i].toFixed(2)}${low?" low":""}` : "—"}</div></> : <span style={{color:T.sub}}>—</span>}
+                            </td>); })}
+                          <td/>
+                        </tr>);
+                      })()}
+                      {!skin?.schedule && <>
                       <tr style={{background:skin?.schedule ? "transparent" : T.dark}}>
                         <td style={{padding:"13px 16px",color:skin?.schedule ? skin.schedule.thEmp(T).color : "#777",fontWeight:700,fontSize:11,letterSpacing:"0.06em"}}>TOTALS</td>
                         {DAYS.map((_,i)=>{
@@ -9462,7 +9507,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <div style={{color:T.accent,fontWeight:700,fontSize:12,marginTop:1}}>${activeWkPay.toFixed(0)}</div>
                         </td>
                       </tr>
-                    </tfoot>
+                    </>}</tfoot>
                   </table>
                 </div>}
                 {skin?.schedule && activeWeek && <div style={skin.schedule.legend(T)}>{SHIFT_TYPES.map(st=><span key={st.id} style={{display:"inline-flex",alignItems:"center",gap:7}}><span aria-hidden="true" style={{width:4,height:14,borderRadius:2,background:st.color}}/>{st.label}</span>)}</div>}
