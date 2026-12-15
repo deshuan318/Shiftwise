@@ -7,6 +7,7 @@ import { safe } from "./kit.jsx";
 import topBar from "./topbar.js";
 import VerixPage from "./VerixPage.jsx";
 import schedule from "./schedule.js";
+import coverage from "./coverage.js";
 
 export default {
   id: "verix",
@@ -15,5 +16,6 @@ export default {
   VerixPage: safe(VerixPage),
   topBar,
   schedule,
+  coverage,
   // Next: Dashboard charts
 };

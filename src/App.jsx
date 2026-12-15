@@ -9756,13 +9756,29 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             );
 
             return (
-              <div style={{display:"flex", flexDirection:"column", gap:12}}>
+              <div className={skin?.coverage ? "vcov" : undefined} style={{display:"flex", flexDirection:"column", gap:12}}>
+                {skin?.coverage && <style>{skin.coverage.css(T)}</style>}
 
                 {/* Header */}
+                {skin?.coverage ? (
+                  <div className="vcov-head" style={{display:"flex", alignItems:"center", gap:10, flexWrap:"nowrap"}}>
+                    <div style={skin.coverage.title.wrap}>
+                      <div style={skin.coverage.title.kicker(T)}>Coverage</div>
+                      <div style={skin.coverage.title.range(T)}>{covWkLabel}</div>
+                      <input type="date" aria-label="Choose a week" value={coverageWeek} onChange={e=>{ const w=getSunday(e.target.value); setCoverageWeek(w); setCoverageDay(w); }}
+                        style={{opacity:0, position:"absolute", inset:0, cursor:"pointer", width:"100%", height:"100%"}}/>
+                    </div>
+                    <div style={{flex:1}}/>
+                    <button className="vcov-circ" aria-label="Previous week" onClick={()=>{ const w=getSunday(addDays(coverageWeek,-7)); setCoverageWeek(w); setCoverageDay(covWkDates[0]); }}>‹</button>
+                    <button className="vcov-pill" onClick={()=>{ setCoverageWeek(getSunday(todayStr)); setCoverageDay(todayStr); }} disabled={isCurrentWeek} aria-disabled={isCurrentWeek}>Today</button>
+                    <button className="vcov-circ" aria-label="Next week" onClick={()=>{ const w=getSunday(addDays(coverageWeek,7)); setCoverageWeek(w); setCoverageDay(w); }}>›</button>
+                  </div>
+                ) : (
                 <div>
                   <h2 style={{margin:"0 0 4px", fontSize:20, fontWeight:800, color:T.text}}>Coverage</h2>
                   <p style={{margin:0, fontSize:12, color:T.sub}}>Live schedule vs reality — manage callouts, open shifts, and replacements.</p>
                 </div>
+                )}
 
                 {/* Week selector */}
                 <div className="sw-datebar" style={{display:"flex", alignItems:"center", gap:6, flexWrap:"wrap", background:T.muted,border:`1px solid ${T.border}`,borderRadius:12,padding:4,boxShadow:"inset 0 1px 0 rgba(255,255,255,0.6)"}}>
@@ -9786,6 +9802,35 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 </div>
 
                 {/* Day pills */}
+                {skin?.coverage ? (
+                <div className="vcov-days" style={skin.coverage.days()}>
+                  {covWkDates.map((d,i) => {
+                    const isSelected = d === covDayStr, isTod = d === todayStr;
+                    const emps = employees.map(e=>schedule?.[coverageWeek]?.[e.id]?.[i]).filter(Boolean).sort((x,y)=>x.start-y.start);
+                    const nOpen = openShifts.filter(o=>o.status==="open" && o.weekKey===coverageWeek && o.dayIdx===i).length;
+                    const bh = (businessHours||{})[i];
+                    let tone="none", text="No shifts";
+                    try {
+                      if (nOpen) { tone="warn"; text="◆ "+nOpen+" open"; }
+                      else if (!emps.length) { text = bh && !bh.closed ? "▲ No cover" : "No shifts"; if (bh && !bh.closed) tone="warn"; }
+                      else if (!bh || bh.closed) { text = emps.length+" scheduled"; }
+                      else {
+                        const [oh,om]=bh.open.split(":").map(Number), [ch,cm]=bh.close.split(":").map(Number);
+                        if (emps[0].start > oh+om/60+0.25) { tone="warn"; text="▲ Gap at open"; }
+                        else if (Math.max(...emps.map(x=>x.end)) < ch+cm/60-0.25) { tone="warn"; text="▲ Gap at close"; }
+                        else { tone="good"; text="✓ Covered"; }
+                      }
+                    } catch(e) { text = emps.length+" scheduled"; }
+                    return (
+                      <button key={d} onClick={()=>setCoverageDay(d)} aria-pressed={isSelected} style={skin.coverage.day(T,isSelected)}>
+                        <div style={skin.coverage.dayName(T,isSelected)}>{DAYS[i].toUpperCase()}</div>
+                        <div style={skin.coverage.dayNum()}>{new Date(d+"T00:00:00").getDate()}{isTod && <span aria-hidden="true" style={skin.coverage.dot}/>}</div>
+                        <div style={skin.coverage.dayStat(T,tone)}>{text}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+                ) : (
                 <div style={{display:"flex", gap:6, flexWrap:"wrap"}}>
                   {covWkDates.map((d,i) => {
                     const isSelected = d === covDayStr;
@@ -9800,14 +9845,21 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     );
                   })}
                 </div>
+                )}
 
                 {/* Status bar */}
-                <div style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10}}>
+                <div className="vcov-tiles" style={{display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:skin?.coverage ? 12 : 10}}>
                   {[
-                    { label:"On Shift Now",  value:activeCount, color:"#4CAF7D", icon:"✅" },
-                    { label:"Late / No Show",value:lateCount,   color:"#E8A93A", icon:"⏰" },
-                    { label:"Open Shifts",   value:openCount,   color:UI.bad, icon:"🔴" },
-                  ].map(s => (
+                    { label:"On Shift Now",  value:activeCount, color:"#4CAF7D", icon:"✅", tone:"good", det: todayShifts.filter(x=>x.status==="active").map(x=>String(x.emp.name||"").split(" ")[0]).slice(0,3).join(", ") || (todayShifts.length ? "Nobody clocked in" : "No shifts") },
+                    { label:"Late / No Show",value:lateCount,   color:"#E8A93A", icon:"⏰", tone:lateCount?"warn":"none", det:(()=>{ const x=todayShifts.find(y=>y.status==="late"); return x ? `▲ ${String(x.emp.name||"").split(" ")[0]} · ${Math.round((nowDec - x.shift.start)*60)}m late` : "No one late"; })() },
+                    { label:"Open Shifts",   value:openCount,   color:UI.bad, icon:"🔴", tone:openCount?"warn":"none", det:(()=>{ const x=todayShifts.find(y=>y.status==="open"); return x ? `◆ ${String(x.emp.name||"").split(" ")[0]} · ${fmt(x.shift.start)} – ${fmt(x.shift.end)}` : openCount ? "On other days" : "None open"; })() },
+                  ].map((s,si) => skin?.coverage ? (
+                    <div key={s.label} style={skin.coverage.tile(T,s.tone,si===0)}>
+                      <div style={skin.coverage.tileLabel(T,s.tone)}>{s.label}</div>
+                      <div style={skin.coverage.tileNum()}>{s.value}</div>
+                      <div style={skin.coverage.tileDet(T,s.tone)}>{s.det}</div>
+                    </div>
+                  ) : (
                     <div key={s.label} style={{background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, padding:"11px 14px", borderLeft:`4px solid ${s.color}`}}>
                       <div style={{fontSize:10, fontWeight:700, color:T.sub, textTransform:"uppercase", letterSpacing:"0.05em", marginBottom:4}}>{s.label}</div>
                       <div style={{fontSize:28, fontWeight:900, color:s.value>0?s.color:T.sub, lineHeight:1}}>{s.value}</div>
@@ -9816,8 +9868,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 </div>
 
                 {/* COVERAGE BOARD */}
-                <div style={{background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, overflow:"hidden"}}>
-                  <div style={{background:T.dark, padding:"11px 18px", display:"flex", alignItems:"center", justifyContent:"space-between"}}>
+                <div style={skin?.coverage ? skin.coverage.card(T) : {background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, overflow:"hidden"}}>
+                  <div className={skin?.coverage ? "vcov-ch" : undefined} style={{background:T.dark, padding:"11px 18px", display:"flex", alignItems:"center", justifyContent:"space-between"}}>
                     <div>
                       <span style={{color:"white", fontWeight:800, fontSize:14}}>{isToday ? "Today's Shifts" : `${covDate.toLocaleDateString("en-US",{weekday:"long"})} Shifts`}</span>
                       <span style={{color:"#666", fontSize:11, marginLeft:10}}>
@@ -9847,18 +9899,18 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     return (
                       <div key={emp.id} style={{borderBottom: i<todayShifts.length-1 ? `1px solid ${T.border}` : "none"}}>
                         {/* Main row */}
-                        <div style={{display:"flex", alignItems:"center", gap:12, padding:"13px 18px", background:status==="open"?"#FDECEA20":status==="active"?"#F0FFF420":"transparent"}}>
+                        <div style={skin?.coverage ? skin.coverage.row(T,status) : {display:"flex", alignItems:"center", gap:12, padding:"13px 18px", background:status==="open"?"#FDECEA20":status==="active"?"#F0FFF420":"transparent"}}>
                           {/* Avatar */}
-                          <div style={{width:40, height:40, borderRadius:"50%", background:emp.color, display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontWeight:800, fontSize:15, flexShrink:0}}>
-                            {emp.name?emp.name[0].toUpperCase():"?"}
+                          <div style={skin?.coverage ? skin.coverage.avatar(T,emp.color) : {width:40, height:40, borderRadius:"50%", background:emp.color, display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontWeight:800, fontSize:15, flexShrink:0}}>
+                            {skin?.coverage ? skin.coverage.initials(emp.name) : (emp.name?emp.name[0].toUpperCase():"?")}
                           </div>
 
                           {/* Employee + shift info */}
                           <div style={{flex:1, minWidth:0}}>
                             <div style={{display:"flex", alignItems:"center", gap:8, flexWrap:"wrap"}}>
-                              <span style={{fontWeight:700, fontSize:13, color:T.text}}>{emp.name}</span>
-                              <span style={{background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.color}30`, borderRadius:6, padding:"2px 8px", fontSize:10, fontWeight:700}}>
-                                {cfg.icon} {cfg.label}
+                              <span style={{fontWeight:skin?.coverage?600:700, fontSize:skin?.coverage?16:13, color:T.text}}>{emp.name}</span>
+                              <span style={skin?.coverage ? skin.coverage.chip(T,status) : {background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.color}30`, borderRadius:6, padding:"2px 8px", fontSize:10, fontWeight:700}}>
+                                {skin?.coverage ? `${skin.coverage.mark(status)} ${cfg.label}` : `${cfg.icon} ${cfg.label}`}
                               </span>
                               {status==="late" && (
                                 <span style={{fontSize:10, color:"#E8A93A", fontWeight:600}}>
@@ -9868,8 +9920,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             </div>
                             <div style={{fontSize:11, color:T.sub, marginTop:3, display:"flex", gap:12, flexWrap:"wrap"}}>
                               <span>{fmt(shift.start)} – {fmt(shift.end)} · {scheduled}h scheduled</span>
-                              {actualHours > 0 && <span style={{color:delta<-0.25?"#C0392B":delta>0.25?"#E8A93A":"#4CAF7D", fontWeight:600}}>{actualHours.toFixed(1)}h actual</span>}
-                              {openEntry?.reason && <span style={{color:UI.bad}}>"{openEntry.reason}"</span>}
+                              {actualHours > 0 && <span style={{color:skin?.coverage ? skin.coverage.delta(T,delta) : (delta<-0.25?"#C0392B":delta>0.25?"#E8A93A":"#4CAF7D"), fontWeight:600}}>{actualHours.toFixed(1)}h actual</span>}
+                              {openEntry?.reason && <span style={{color:skin?.coverage ? skin.coverage.warn(T) : UI.bad}}>"{openEntry.reason}"</span>}
                               {openEntry?.claimedBy && <span style={{color:"#9B59B6", fontWeight:600}}>→ {employees.find(e=>e.id===openEntry.claimedBy)?.name}</span>}
                             </div>
                           </div>
@@ -9877,7 +9929,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           {/* Actions */}
                           <div style={{display:"flex", gap:6, flexShrink:0}}>
                             {(status==="scheduled"||status==="late") && (
-                              <button onClick={()=>{
+                              <button className={skin?.coverage ? "vcov-btn vcov-w" : undefined} onClick={()=>{
                                 const reason = window.prompt(`Why is ${emp.name} calling out?`, "Called out");
                                 if (reason !== null) markOpen(emp.id, todayDayIdx, todayWeekKey, reason);
                               }} style={{background:UI.badBg, color:UI.bad, border:"none", borderRadius:8, padding:"6px 12px", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap"}}>
@@ -9885,7 +9937,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                               </button>
                             )}
                             {status==="open" && (
-                              <button onClick={()=>cancelOpen(openEntry.id)} style={{background:T.muted, color:T.sub, border:"none", borderRadius:8, padding:"6px 10px", fontSize:11, fontWeight:700, cursor:"pointer"}}>
+                              <button className={skin?.coverage ? "vcov-btn" : undefined} onClick={()=>cancelOpen(openEntry.id)} style={{background:T.muted, color:T.sub, border:"none", borderRadius:8, padding:"6px 10px", fontSize:11, fontWeight:700, cursor:"pointer"}}>
                                 Cancel
                               </button>
                             )}
@@ -9894,7 +9946,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
                         {/* Replacement candidates — shown when shift is open */}
                         {status==="open" && (
-                          <div style={{background:UI.warnBg, borderTop:`1px solid #E8A93A20`, padding:"10px 15px"}}>
+                          <div className={skin?.coverage ? "vcov-sug" : undefined} style={{background:UI.warnBg, borderTop:`1px solid #E8A93A20`, padding:"10px 15px"}}>
                             <div style={{fontSize:10, fontWeight:700, color:"#E67E22", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:10}}>
                               ⚡ Suggested Replacements
                             </div>
@@ -9903,27 +9955,27 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             ) : (
                               <div style={{display:"flex", flexDirection:"column", gap:8}}>
                                 {candidates.slice(0,3).map((c, ci) => (
-                                  <div key={c.emp.id} style={{display:"flex", alignItems:"center", gap:10, background:UI.card, borderRadius:9, padding:"10px 14px", border:`1px solid ${ci===0?"#E8A93A":"#E8E4DF"}`}}>
+                                  <div key={c.emp.id} className={skin?.coverage ? (ci===0 ? "vcov-cand best" : "vcov-cand") : undefined} style={{display:"flex", alignItems:"center", gap:10, background:UI.card, borderRadius:9, padding:"10px 14px", border:`1px solid ${ci===0?"#E8A93A":"#E8E4DF"}`}}>
                                     <div style={{width:30, height:30, borderRadius:"50%", background:c.emp.color, display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontWeight:800, fontSize:12, flexShrink:0}}>
                                       {c.emp.name?c.emp.name[0].toUpperCase():"?"}
                                     </div>
                                     <div style={{flex:1, minWidth:0}}>
                                       <div style={{fontWeight:700, fontSize:12, color:T.text, display:"flex", alignItems:"center", gap:6}}>
                                         {c.emp.name}
-                                        {ci===0 && <span style={{background:"#E8A93A", color:"white", borderRadius:4, padding:"1px 6px", fontSize:9, fontWeight:700}}>BEST MATCH</span>}
+                                        {ci===0 && <span className={skin?.coverage ? "vcov-best" : undefined} style={{background:"#E8A93A", color:"white", borderRadius:4, padding:"1px 6px", fontSize:9, fontWeight:700}}>BEST MATCH</span>}
                                       </div>
                                       <div style={{fontSize:10, color:T.sub, marginTop:2, display:"flex", gap:8, flexWrap:"wrap"}}>
                                         <span>{c.wkHours}h this week</span>
                                         {c.exp.count > 0
-                                          ? <span style={{color:"#2E7D57", fontWeight:700}}>✓ {c.exp.specific ? `Worked ${c.exp.label} ${c.exp.count}×` : `${c.exp.count} past shifts`}{c.exp.last ? ` · last ${dl(c.exp.last)}` : ""}</span>
-                                          : <span style={{color:"#8A5A00", fontWeight:700}}>{c.exp.specific ? `New to ${c.exp.label}` : "No past shifts"}</span>}
+                                          ? <span style={{color:(skin?.coverage ? skin.coverage.good(T) : "#2E7D57"), fontWeight:700}}>✓ {c.exp.specific ? `Worked ${c.exp.label} ${c.exp.count}×` : `${c.exp.count} past shifts`}{c.exp.last ? ` · last ${dl(c.exp.last)}` : ""}</span>
+                                          : <span style={{color:(skin?.coverage ? skin.coverage.warn(T) : "#8A5A00"), fontWeight:700}}>{c.exp.specific ? `New to ${c.exp.label}` : "No past shifts"}</span>}
                                         {c.wouldOvertime && <span style={{color:UI.bad}}>⚠ OT risk</span>}
                                       </div>
                                     </div>
                                     <div style={{display:"flex", gap:6}}>
                                       {/* UI Batch 32 — no in-app messaging; owners contact staff themselves */}
                                       {/* Assign button */}
-                                      <button onClick={()=>markClaimed(openEntry.id, c.emp.id)}
+                                      <button className={skin?.coverage ? (ci===0 ? "vcov-btn vcov-p" : "vcov-btn") : undefined} onClick={()=>markClaimed(openEntry.id, c.emp.id)}
                                         style={{background:ci===0?T.accent:T.dark, color:"white", border:"none", borderRadius:7, padding:"6px 12px", fontSize:11, fontWeight:700, cursor:"pointer", whiteSpace:"nowrap"}}>
                                         Assign
                                       </button>
@@ -9941,8 +9993,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
                 {/* WEEK OPEN SHIFTS — all open/claimed across all schedule weeks */}
                 {allOpenShifts.length > 0 && (
-                  <div style={{background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, overflow:"hidden"}}>
-                    <div style={{background:T.dark, padding:"11px 18px", display:"flex", alignItems:"center", justifyContent:"space-between"}}>
+                  <div style={skin?.coverage ? skin.coverage.card(T) : {background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, overflow:"hidden"}}>
+                    <div className={skin?.coverage ? "vcov-ch" : undefined} style={{background:T.dark, padding:"11px 18px", display:"flex", alignItems:"center", justifyContent:"space-between"}}>
                       <span style={{color:"white", fontWeight:800, fontSize:14}}>Open Shifts This Period</span>
                       <span style={{background:"#C0392B", color:"white", borderRadius:10, padding:"2px 9px", fontSize:11, fontWeight:700}}>{allOpenShifts.length}</span>
                     </div>
@@ -9975,14 +10027,14 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             </div>
                             <div style={{display:"flex", gap:6, flexShrink:0}}>
                               {o.status==="open" && candidates.length>0 && (
-                                <button onClick={()=>{
+                                <button className={skin?.coverage ? "vcov-btn vcov-p" : undefined} onClick={()=>{
                                   const top = candidates[0];
                                   if(window.confirm(`Assign ${top.emp.name} to cover this shift?`)) markClaimed(o.id, top.emp.id);
                                 }} style={{background:T.accent, color:"white", border:"none", borderRadius:8, padding:"6px 12px", fontSize:11, fontWeight:700, cursor:"pointer"}}>
                                   Quick Assign
                                 </button>
                               )}
-                              <button onClick={()=>cancelOpen(o.id)} style={{background:T.muted, color:T.sub, border:"none", borderRadius:8, padding:"6px 10px", fontSize:11, fontWeight:700, cursor:"pointer"}}>
+                              <button className={skin?.coverage ? "vcov-btn" : undefined} onClick={()=>cancelOpen(o.id)} style={{background:T.muted, color:T.sub, border:"none", borderRadius:8, padding:"6px 10px", fontSize:11, fontWeight:700, cursor:"pointer"}}>
                                 Dismiss
                               </button>
                             </div>
@@ -9997,7 +10049,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                   <div style={{width:20, height:20, borderRadius:"50%", background:c.emp.color, display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontSize:9, fontWeight:800}}>{c.emp.name?c.emp.name[0]:""}</div>
                                   <span style={{fontSize:11, fontWeight:600, color:T.text}}>{c.emp.name}</span>
                                   <span style={{fontSize:10, color:T.sub}}>{c.wkHours}h</span>
-                                  <span style={{fontSize:10, fontWeight:700, color:c.exp.count>0?"#2E7D57":"#8A5A00"}}>{c.exp.count>0 ? `${c.exp.count}× ${c.exp.specific ? c.exp.label : "shifts"}` : (c.exp.specific ? `New to ${c.exp.label}` : "New")}</span>
+                                  <span style={{fontSize:10, fontWeight:700, color:c.exp.count>0?(skin?.coverage ? skin.coverage.good(T) : "#2E7D57"):(skin?.coverage ? skin.coverage.warn(T) : "#8A5A00")}}>{c.exp.count>0 ? `${c.exp.count}× ${c.exp.specific ? c.exp.label : "shifts"}` : (c.exp.specific ? `New to ${c.exp.label}` : "New")}</span>
                                   <button onClick={()=>markClaimed(o.id, c.emp.id)}
                                     style={{background:T.accent+"15", color:T.accent, border:`1px solid ${T.accent}30`, borderRadius:5, padding:"2px 7px", fontSize:10, fontWeight:700, cursor:"pointer"}}>
                                     Assign
@@ -10014,8 +10066,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
 
                 {/* SCHEDULE vs REALITY — week delta */}
                 {punches.length > 0 && (
-                  <div style={{background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, overflow:"hidden"}}>
-                    <div style={{background:T.dark, padding:"11px 18px"}}>
+                  <div style={skin?.coverage ? skin.coverage.card(T) : {background:T.surface, borderRadius:T.radius, boxShadow:T.shadow, overflow:"hidden"}}>
+                    <div className={skin?.coverage ? "vcov-ch" : undefined} style={{background:T.dark, padding:"11px 18px"}}>
                       <span style={{color:"white", fontWeight:800, fontSize:14}}>Scheduled vs Actual Hours</span>
                       <span style={{color:"#666", fontSize:11, marginLeft:10}}>Based on clock-in data</span>
                     </div>
@@ -10047,7 +10099,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <div style={{display:"flex", justifyContent:"space-between", alignItems:"baseline", marginBottom:6}}>
                             <div style={{display:"flex", alignItems:"center", gap:8}}>
                               <div style={{width:24, height:24, borderRadius:"50%", background:emp.color, display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontWeight:800, fontSize:10, flexShrink:0}}>{emp.name?emp.name[0]:""}</div>
-                              <span style={{fontWeight:700, fontSize:13, color:T.text}}>{emp.name}</span>
+                              <span style={{fontWeight:skin?.coverage?600:700, fontSize:skin?.coverage?16:13, color:T.text}}>{emp.name}</span>
                             </div>
                             <div style={{display:"flex", gap:12, alignItems:"baseline"}}>
                               <span style={{fontSize:11, color:T.sub}}>{scheduledHrs}h sched</span>
