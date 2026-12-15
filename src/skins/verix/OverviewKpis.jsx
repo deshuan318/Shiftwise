@@ -2,7 +2,7 @@
 // Pure display. All numbers arrive preformatted in `data` from renderOverview.
 import React from "react";
 import { tok } from "./tokens.js";
-import { Card, Lab, Line, Spark, Seg, num } from "./kit.jsx";
+import { Card, Lab, AxisLine, Seg, num } from "./kit.jsx";
 
 const TONE = { good: "On target", warn: "Near target", bad: "Above target" };
 
@@ -41,10 +41,8 @@ export default function OverviewKpis({ T, data }) {
         </div>
         {trend.length > 1 && (
           <div style={{ marginTop: "auto", paddingTop: 22 }}>
-            <div style={{ height: 120 }}><Line k={k} data={trend} h={120} /></div>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: k.sub, fontWeight: 600, marginTop: 8 }}>
-              <span>{trend.length} weeks ago</span><span>This week</span>
-            </div>
+            <AxisLine k={k} data={trend} labels={lp.labels} fmt={v => `${Math.round(v * 10) / 10}%`} h={190} />
+            <div style={{ fontSize: 11.5, color: k.sub, fontWeight: 600, marginTop: 4 }}>Labor % of sales, last {trend.length} weeks with sales</div>
           </div>
         )}
       </Card>
@@ -54,7 +52,7 @@ export default function OverviewKpis({ T, data }) {
         <Lab k={k}>Sales this week</Lab>
         <div style={{ ...num, fontSize: 40, fontWeight: 600, lineHeight: 1.05, marginTop: 8, color: k.ink }}>{sales.text}</div>
         <div style={{ fontSize: 12.5, marginTop: 5, color: k.sub }}>{sales.note}</div>
-        <div style={{ marginTop: "auto", paddingTop: 10 }}><Spark k={k} data={sales.trend} /></div>
+        <div style={{ marginTop: "auto", paddingTop: 10 }}><AxisLine k={k} data={sales.trend} labels={sales.labels} fmt={v => `$${Math.abs(v) >= 1000 ? (Math.round(v / 100) / 10) + "k" : Math.round(v)}`} h={170} /></div>
       </Card>
 
       <div className="vkx-pair">

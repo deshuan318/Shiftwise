@@ -6018,7 +6018,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
     // Skin data (only built when the theme has a skin). The skin only displays these.
     let kpiData = null;
     if (skin?.OverviewKpis) {
-      const trendPct = [], trendSales = [];
+      const trendPct = [], trendSales = [], trendLbl = [];
       try {
         for (let i = 9; i >= 0; i--) {
           const ws = addDays(payWeek, -7 * i);
@@ -6026,7 +6026,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           const rev = sw.total;
           if (rev > 0) {
             const lab = sw.days.reduce((a, d, j) => a + (d.revenue > 0 ? lw.days[j].labor : 0), 0);
-            trendPct.push(Math.round(lab / rev * 1000) / 10); trendSales.push(Math.round(rev));
+            trendPct.push(Math.round(lab / rev * 1000) / 10); trendSales.push(Math.round(rev)); trendLbl.push(dl(ws));
           }
         }
       } catch {}
@@ -6053,7 +6053,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           note: weekClosed && totalRevenue === 0 ? (lastSeasonSales > 0 ? `Last season: ${fmtMoney(lastSeasonSales)} total` : "Closed for the season")
             : salesDelta != null ? `${salesDelta >= 0 ? "▲" : "▼"} ${Math.abs(salesDelta).toFixed(1)}% vs. same days ${cmpLabel}`
             : totalRevenue > 0 ? `${wkSalesDays.length} day${wkSalesDays.length !== 1 ? "s" : ""} of sales` : "No sales recorded yet",
-          trend: trendSales,
+          trend: trendSales, labels: trendLbl,
         },
         payroll: {
           mode: payrollMode, onMode: setPayrollMode, over: bgt > 0 && payVal != null && payVal > bgt,
@@ -6062,7 +6062,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             : weekClosed && pwHrs === 0 ? "No shifts while closed" : `${pwHrs.toFixed(1)}h · ${pwStaff} of ${employees.length} staff${bgt > 0 ? ` · budget ${fmtMoney(bgt)}` : ""}`,
         },
         laborPct: {
-          mode: laborPctMode, onMode: setLaborPctMode, tone: lpTone, target: tgt, trend: trendPct,
+          mode: laborPctMode, onMode: setLaborPctMode, tone: lpTone, target: tgt, trend: trendPct, labels: trendLbl,
           value: weekClosed && shownPct == null ? (lastSeasonPct != null ? lastSeasonPct.toFixed(1) : "—") : shownPct != null ? shownPct.toFixed(1) : "—",
           unit: (weekClosed && shownPct == null ? lastSeasonPct != null : shownPct != null) ? "%" : "",
           note: weekClosed && shownPct == null ? (lastSeasonPct != null ? `Last season's average · target ${tgt}%` : "Closed for the season")

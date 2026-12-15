@@ -76,3 +76,63 @@ export function Orb({ size = 160 }) {
     </div>
   );
 }
+
+// Scale that follows the data: round steps, range hugging the data (not forced to start at 0).
+export function niceRange(lo, hi, target = 4) {
+  if (!isFinite(lo) || !isFinite(hi)) return { lo: 0, hi: 1, ticks: [0, 1], step: 1 };
+  if (hi === lo) { const pad = Math.max(Math.abs(hi) * 0.1, 1); lo -= pad; hi += pad; }
+  const raw = (hi - lo) / target, e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+  const a = Math.floor(lo / step + 1e-9) * step, b = Math.ceil(hi / step - 1e-9) * step;
+  const ticks = []; for (let t = a; t <= b + step / 1000; t += step) ticks.push(Math.round(t * 1000) / 1000);
+  return { lo: a, hi: b, ticks, step };
+}
+
+// Line chart with a real scale: y ticks that follow the data, dated x labels,
+// and exact values on the first, last, highest and lowest points.
+export function AxisLine({ k, data, labels = [], fmt = v => String(v), h = 170, valueColor }) {
+  const ref = React.useRef(null);
+  const [W, setW] = React.useState(560);
+  React.useEffect(() => {
+    const el = ref.current; if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setW(Math.max(240, Math.round(e.contentRect.width))));
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const d = (data || []).map(v => (v == null || !isFinite(v) ? null : v));
+  const vals = d.filter(v => v != null);
+  if (vals.length < 2) return <div ref={ref} />;
+  const sc = niceRange(Math.min(...vals), Math.max(...vals));
+  const padL = 46, padR = 16, top = 24, bot = 24;
+  const x = i => padL + i * (W - padL - padR) / (d.length - 1);
+  const y = v => top + (h - top - bot) * (1 - (v - sc.lo) / ((sc.hi - sc.lo) || 1));
+  const pts = d.map((v, i) => (v == null ? null : [x(i), y(v), v, i])).filter(Boolean);
+  const path = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const gid = React.useId().replace(/:/g, "");
+  const iMax = pts.reduce((b, p, i) => (p[2] > pts[b][2] ? i : b), 0), iMin = pts.reduce((b, p, i) => (p[2] < pts[b][2] ? i : b), 0);
+  const show = new Set([0, pts.length - 1, iMax, iMin]);
+  const last = pts.length - 1;
+  const every = d.length > 7 ? 3 : 1;
+  const lc = valueColor || k.ink;
+  return (
+    <div ref={ref} style={{ width: "100%" }}>
+      <svg viewBox={`0 0 ${W} ${h}`} width={W} height={h} role="img" aria-label="Trend with scale" style={{ display: "block" }}>
+        <defs><linearGradient id={gid} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#22C55E" stopOpacity=".26" /><stop offset="1" stopColor="#22C55E" stopOpacity="0" /></linearGradient></defs>
+        {sc.ticks.map(t => (
+          <g key={t}>
+            <line x1={padL} x2={W - padR} y1={y(t)} y2={y(t)} stroke={k.grid} />
+            <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize="10.5" fontWeight="600" fill={k.sub} style={{ fontVariantNumeric: "tabular-nums" }}>{fmt(t)}</text>
+          </g>
+        ))}
+        <path d={`${path} L${pts[last][0]},${y(sc.lo)} L${pts[0][0]},${y(sc.lo)} Z`} fill={`url(#${gid})`} />
+        <path d={path} fill="none" stroke={k.lineStroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={i === last ? 5 : 2.6} fill={i === last ? k.em : k.surf} stroke={i === last ? "none" : k.lineStroke} strokeWidth="1.4" style={i === last ? { filter: "drop-shadow(0 0 6px rgba(34,197,94,.8))" } : undefined} />)}
+        {pts.map((p, i) => show.has(i) && (
+          <text key={"v" + i} x={i === 0 ? p[0] + 8 : i === last ? Math.min(p[0] + 4, W - 2) : p[0]} y={p[1] - 10} textAnchor={i === 0 ? "start" : i === last ? "end" : "middle"} fontSize="11" fontWeight="700" fill={i === last ? k.good : lc} style={{ fontVariantNumeric: "tabular-nums" }}>{fmt(p[2])}</text>
+        ))}
+        {d.map((v, i) => (i % every === 0 || i === d.length - 1) && labels[i] && (
+          <text key={"x" + i} x={x(i)} y={h - 6} textAnchor={i === 0 ? "start" : i === d.length - 1 ? "end" : "middle"} fontSize="10.5" fontWeight="600" fill={k.sub}>{labels[i]}</text>
+        ))}
+      </svg>
+    </div>
+  );
+}
