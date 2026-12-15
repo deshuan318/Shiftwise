@@ -12,7 +12,13 @@
 // looked up once (US Census geocoder), its nearest National Weather Service
 // station cached, then reused. Both services are free and need no key.
 //
+// Job 3 — Toast: for every business with Toast API keys saved, pull the
+// last few days of sales (and keep walking back through history if the first
+// import didn't finish). Time-boxed so it never crowds out jobs 1–2.
+//
 // Security: only Vercel Cron (which sends CRON_SECRET) can call this.
+
+import { runToastSync } from "./_lib/toast.js";
 
 export const config = { maxDuration: 60 };
 
@@ -296,5 +302,20 @@ export default async function handler(req, res) {
   } catch (e) {
     return res.status(500).json({ ...summary, error: String(e.message || e) });
   }
+
+  // Job 3 — Toast (own try so a Toast problem never fails the nightly run)
+  summary.toastDays = 0;
+  try {
+    const conns = await sbGet(`toast_connections?select=*`);
+    const stopAt = Date.now() + 25_000; // shared budget across all Toast businesses
+    for (const c of conns) {
+      if (Date.now() > stopAt) break;
+      try {
+        const r = await runToastSync(c, { deadline: Math.min(stopAt, Date.now() + 15_000) });
+        summary.toastDays += r.daysSynced;
+      } catch (e) { summary.errors.push({ business_id: c.business_id, job: "toast", error: String(e.message || e) }); }
+    }
+  } catch (e) { summary.errors.push({ job: "toast", error: String(e.message || e) }); }
+
   return res.status(200).json(summary);
 }

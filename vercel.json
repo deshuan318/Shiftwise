@@ -11,6 +11,14 @@
   ],
   "rewrites": [
     {
+      "source": "/api/square-status",
+      "destination": "/api/pos?provider=square&action=status"
+    },
+    {
+      "source": "/api/square-disconnect",
+      "destination": "/api/pos?provider=square&action=disconnect"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
