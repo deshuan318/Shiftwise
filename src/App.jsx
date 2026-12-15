@@ -10,13 +10,14 @@ import {
   Line, Bar, Area as RArea, Cell, XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, Legend as RLegend, LabelList,
 } from "recharts";
 
-// UI Batch 1/2 look: pastel metric cards, light panels, quiet axes
+
+import { getSkin } from "./skins/index.js";// UI Batch 1/2 look: pastel metric cards, light panels, quiet axes
 const UI = {
   ink: "#1C2B22", sub: "#5E6B63", line: "#E6E8E4", panel: "#F7F8F6",
   pastels: ["#E4EFFB", "#ECEAFB", "#E4F3EC", "#F7EFE2"],
   up: "#1F6B48", down: "#A93226",
   card:"#FFFFFF", soft:"#F7F7F5", track:"#E8E6E1", text:"#1C1C1C", heading:"#1B4332",
-  bad:"#C0392B", badText:"#991B1B", badBg:"#FDECEA", warnBg:"#FEF3E2", goodBg:"#E8F4EE", infoBg:"#EBF5FF", seg:"rgba(255,255,255,0.7)",
+  bad:"#C0392B", badText:"#991B1B", badBg:"#FDECEA", warnBg:"#FEF3E2", goodBg:"#E8F4EE", infoBg:"#EBF5FF", seg:"rgba(255,255,255,0.7)", onInk:"white",
   tones:{ good:{bg:"#EAF3DE",lab:"#3B6D11",num:"#173404"}, warn:{bg:"#FAEEDA",lab:"#854F0B",num:"#412402"}, bad:{bg:"#FCEBEB",lab:"#A32D2D",num:"#501313"} },
 };
 const UI_DEFAULT = { ...UI };
@@ -545,12 +546,12 @@ const THEMES = {
     preview: { bg:"#050A07", accent:"#22C55E", dark:"#1C2B22" },
     bg:"#050A07", surface:"#0D1711", dark:"#1C2B22",
     accent:"#22C55E", muted:"#16241B", border:"rgba(247,244,238,0.10)",
-    text:"#F7F4EE", sub:"#A9B3AB", radius:18, orb:true,
+    text:"#F7F4EE", sub:"#A9B3AB", radius:18, orb:true, skin:"verix",
     bgImage:"radial-gradient(900px 520px at 85% -10%, rgba(34,197,94,0.10), rgba(34,197,94,0) 70%)",
     shadow:"inset 0 1px 0 rgba(247,244,238,0.08), 0 8px 24px rgba(0,0,0,0.45)", shadowMd:"inset 0 1px 0 rgba(247,244,238,0.09), 0 14px 36px rgba(0,0,0,0.55)",
     ui:{ ink:"#F7F4EE", sub:"#A9B3AB", line:"rgba(247,244,238,0.10)", panel:"#0D1711", card:"#0D1711", soft:"#101C15", track:"#243329",
       text:"#F7F4EE", heading:"#6EE7B7", up:"#6EE7B7", down:"#F08A7E", bad:"#F08A7E", badText:"#F5A39A",
-      badBg:"rgba(240,138,126,0.14)", warnBg:"rgba(242,184,102,0.14)", goodBg:"rgba(34,197,94,0.14)", infoBg:"rgba(110,168,232,0.14)", seg:"rgba(247,244,238,0.08)",
+      badBg:"rgba(240,138,126,0.14)", warnBg:"rgba(242,184,102,0.14)", goodBg:"rgba(34,197,94,0.14)", infoBg:"rgba(110,168,232,0.14)", seg:"rgba(247,244,238,0.08)", onInk:"#050A07",
       pastels:["#14241B","#16241C","#132A1D","#1D2517"],
       tones:{ good:{bg:"rgba(34,197,94,0.12)",lab:"#6EE7B7",num:"#F7F4EE",glow:"radial-gradient(260px 150px at 100% 115%, rgba(34,197,94,0.30), rgba(34,197,94,0) 70%)"},
               warn:{bg:"rgba(242,184,102,0.12)",lab:"#F2B866",num:"#F7F4EE",glow:"radial-gradient(260px 150px at 100% 115%, rgba(242,184,102,0.22), rgba(242,184,102,0) 70%)"},
@@ -565,7 +566,7 @@ const THEMES = {
     preview: { bg:"#F7F4EE", accent:"#22C55E", dark:"#1C2B22" },
     bg:"#F7F4EE", surface:"#FFFDF8", dark:"#1C2B22",
     accent:"#157A47", muted:"#E9F2EA", border:"rgba(28,43,34,0.10)",
-    text:"#1C2B22", sub:"#5B6A5F", radius:18, orb:true,
+    text:"#1C2B22", sub:"#5B6A5F", radius:18, orb:true, skin:"verix",
     bgImage:"radial-gradient(900px 520px at 85% -10%, rgba(34,197,94,0.12), rgba(34,197,94,0) 70%)",
     shadow:"inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 20px rgba(28,43,34,0.08)", shadowMd:"0 12px 32px rgba(28,43,34,0.14)",
     ui:{ card:"#FFFDF8", panel:"#FFFDF8", soft:"#F4F1EA", heading:"#1B4332",
@@ -1553,6 +1554,7 @@ export default function App() {
   const [themeId,     setThemeId]     = useState(() => { try { const t = localStorage.getItem("sw_theme"); return t && THEMES[t] ? t : "fieldwork"; } catch { return "fieldwork"; } });
   const T = THEMES[themeId] || THEMES.fieldwork;
   Object.assign(UI, UI_DEFAULT, T.ui || {});
+  const skin = getSkin(T);
   const [biz,         setBiz]         = useState("My Business");
   const [setupComplete, setSetupComplete] = useState(true);   // true = skip setup
   const [daysOpen,      setDaysOpen]      = useState([0,1,2,3,4,5,6]);
@@ -6013,12 +6015,71 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       const good = upGood ? v >= 0 : v < 0;
       return <span style={{ fontSize: 11.5, fontWeight: 700, color: good ? "#1F6B48" : "#A93226" }}>{v >= 0 ? "▲" : "▼"} {Math.abs(v).toFixed(1)}%</span>;
     };
+    // Skin data (only built when the theme has a skin). The skin only displays these.
+    let kpiData = null;
+    if (skin?.OverviewKpis) {
+      const trendPct = [], trendSales = [];
+      try {
+        for (let i = 9; i >= 0; i--) {
+          const ws = addDays(payWeek, -7 * i);
+          const sw = getSales("thisWeek", salesData, ws), lw = getLabor("thisWeek", salesData, employees, eDayH, ws);
+          const rev = sw.total;
+          if (rev > 0) {
+            const lab = sw.days.reduce((a, d, j) => a + (d.revenue > 0 ? lw.days[j].labor : 0), 0);
+            trendPct.push(Math.round(lab / rev * 1000) / 10); trendSales.push(Math.round(rev));
+          }
+        }
+      } catch {}
+      const pp2 = ovPayPunches && ovPayPunches.week === payWeek ? ovPayPunches : null;
+      let actPay = null, actHrs = 0;
+      if (pp2 && !pp2.loading && !pp2.error) {
+        const by = {};
+        pp2.rows.forEach(r => { if (!r.time) return; const ds = toLocalDateStr(new Date(r.time)); (by[`${r.empId}__${ds}`] ||= []).push(r); });
+        actPay = 0;
+        Object.entries(by).forEach(([key, list]) => {
+          const emp = allEmployees.find(e => e.id === key.split("__")[0]);
+          const h = calcActualHours([...list].sort((a, b) => new Date(a.time) - new Date(b.time)));
+          actHrs += h; actPay += h * (parseFloat(emp?.hourlyRate) || 0);
+        });
+      }
+      const isAct = payrollMode === "actual";
+      const payVal = isAct ? actPay : payWeekLabor;
+      const lpTone = shownPct == null ? null : shownPct > tgt + 5 ? "bad" : shownPct > tgt - 5 ? "warn" : "good";
+      const prevPct = trendPct.length > 1 ? trendPct[trendPct.length - 2] : null;
+      const wkDelta = shownPct != null && prevPct != null ? shownPct - prevPct : null;
+      kpiData = {
+        sales: {
+          text: weekClosed && totalRevenue === 0 ? "Closed" : totalRevenue > 0 ? fmtMoney(totalRevenue) : "—",
+          note: weekClosed && totalRevenue === 0 ? (lastSeasonSales > 0 ? `Last season: ${fmtMoney(lastSeasonSales)} total` : "Closed for the season")
+            : salesDelta != null ? `${salesDelta >= 0 ? "▲" : "▼"} ${Math.abs(salesDelta).toFixed(1)}% vs. same days ${cmpLabel}`
+            : totalRevenue > 0 ? `${wkSalesDays.length} day${wkSalesDays.length !== 1 ? "s" : ""} of sales` : "No sales recorded yet",
+          trend: trendSales,
+        },
+        payroll: {
+          mode: payrollMode, onMode: setPayrollMode, over: bgt > 0 && payVal != null && payVal > bgt,
+          text: isAct && pp2?.loading ? "…" : payVal != null ? fmtMoney(payVal) : "—",
+          note: isAct ? (pp2?.error ? "Couldn't load punches" : pp2?.loading || !pp2 ? "Loading punches…" : `${actHrs.toFixed(1)}h worked`)
+            : weekClosed && pwHrs === 0 ? "No shifts while closed" : `${pwHrs.toFixed(1)}h · ${pwStaff} of ${employees.length} staff${bgt > 0 ? ` · budget ${fmtMoney(bgt)}` : ""}`,
+        },
+        laborPct: {
+          mode: laborPctMode, onMode: setLaborPctMode, tone: lpTone, target: tgt, trend: trendPct,
+          value: weekClosed && shownPct == null ? (lastSeasonPct != null ? lastSeasonPct.toFixed(1) : "—") : shownPct != null ? shownPct.toFixed(1) : "—",
+          unit: (weekClosed && shownPct == null ? lastSeasonPct != null : shownPct != null) ? "%" : "",
+          note: weekClosed && shownPct == null ? (lastSeasonPct != null ? `Last season's average · target ${tgt}%` : "Closed for the season")
+            : shownPct != null ? `Target ${tgt}%${wkDelta != null ? ` · ${wkDelta >= 0 ? "▲" : "▼"} ${Math.abs(wkDelta).toFixed(1)} pts vs last week` : ""}`
+            : laborPctMode === "projected" ? "Needs recent sales history" : "No sales recorded yet",
+        },
+        forecast: forecastReopen
+          ? { label: "Forecast · first week open", text: forecastReopen.hasEnoughData ? fmtMoney(forecastReopen.total) : "—", note: forecastReopen.hasEnoughData ? "From last season" : "Not enough data" }
+          : { label: "Forecast · next 7 days", text: forecastNext7.hasEnoughData ? fmtMoney(forecastNext7.total) : "—", note: forecastNext7.hasEnoughData ? `Suggested labor ${fmtMoney(forecastNext7.total * tgt / 100)}` : "No recent sales to forecast from" },
+      };
+    }
     const items = ovItems && ovItems.week === payWeek ? ovItems : null;
     const maxItem = items?.rows?.length ? Math.max(...items.rows.map(r => r.sales)) : 0;
 
     return (
       <div className="ov-wrap">
-        <div className="ov-main ov-frame">
+        <div className="ov-main ov-frame" style={skin?.OverviewKpis ? { background: "transparent", border: "none", boxShadow: "none", padding: 0 } : { background: UI.card, borderColor: UI.line }}>
           {/* Header */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
             <div>
@@ -6043,7 +6104,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
             </div>
           )}
 
-          {/* KPI cards */}
+          {/* KPI cards: the theme's skin draws them when it has one */}
+          {skin?.OverviewKpis && kpiData ? <skin.OverviewKpis T={T} data={kpiData} /> : (
           <div className="ov-kpis">
             <div style={kpi(C.blue)}>
               <div style={kpiHead}><span style={kpiLabel}>Sales this week</span></div>
@@ -6077,7 +6139,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     <span role="group" aria-label="Projected or actual payroll" style={{ display: "flex", background: UI.seg, borderRadius: 999, padding: 2 }}>
                       {["projected", "actual"].map(m => (
                         <button key={m} onClick={() => setPayrollMode(m)} aria-pressed={payrollMode === m}
-                          style={{ border: "none", borderRadius: 999, padding: "3px 8px", fontSize: 10.5, lineHeight: 1.4, fontWeight: 700, cursor: "pointer", textTransform: "capitalize", background: payrollMode === m ? C.ink : "transparent", color: payrollMode === m ? "white" : C.sub }}>{m}</button>
+                          style={{ border: "none", borderRadius: 999, padding: "3px 8px", fontSize: 10.5, lineHeight: 1.4, fontWeight: 700, cursor: "pointer", textTransform: "capitalize", background: payrollMode === m ? C.ink : "transparent", color: payrollMode === m ? UI.onInk : C.sub }}>{m}</button>
                       ))}
                     </span>
                   </span>
@@ -6101,7 +6163,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 <span role="group" aria-label="Actual or projected" style={{ display: "flex", background: UI.seg, borderRadius: 999, padding: 2 }}>
                   {["actual", "projected"].map(m => (
                     <button key={m} onClick={() => setLaborPctMode(m)} aria-pressed={laborPctMode === m}
-                      style={{ border: "none", borderRadius: 999, padding: "3px 8px", fontSize: 10.5, lineHeight: 1.4, fontWeight: 700, cursor: "pointer", textTransform: "capitalize", background: laborPctMode === m ? C.ink : "transparent", color: laborPctMode === m ? "white" : C.sub }}>{m}</button>
+                      style={{ border: "none", borderRadius: 999, padding: "3px 8px", fontSize: 10.5, lineHeight: 1.4, fontWeight: 700, cursor: "pointer", textTransform: "capitalize", background: laborPctMode === m ? C.ink : "transparent", color: laborPctMode === m ? UI.onInk : C.sub }}>{m}</button>
                   ))}
                 </span>
               </span>
@@ -6125,6 +6187,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
               </>)}
             </div>
           </div>
+          )}
 
           {/* Sales vs labor + top items */}
           <div className="ov-row-2-1">
