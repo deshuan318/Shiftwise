@@ -35,7 +35,7 @@ export default {
       .vsch .vsch-sh:hover .vsch-x,.vsch .vsch-x:focus{opacity:1}
       @media (hover:none){.vsch .vsch-x{opacity:.85}}
       .vsch .ts-head{justify-content:flex-start !important;gap:10px !important;padding-bottom:6px}
-      .vsch .ts-head > .sw-title{margin-right:auto}
+      .vsch .ts-head > .sw-title{margin-right:auto !important}
       .vsch .ts-sum{background:transparent !important;border:1px solid ${k.mode === "dark" ? "rgba(247,244,238,.14)" : "rgba(28,43,34,.16)"} !important;border-radius:999px !important;padding:9px 16px !important}
       .vsch .ts-approve{background:transparent !important;color:${k.good} !important;border:1px solid ${k.good}77 !important;border-radius:999px !important;height:42px !important;padding:0 18px !important;font-size:13.5px !important}
       .vsch .ts-approve:hover{background:${k.faint} !important}
