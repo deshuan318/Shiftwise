@@ -9387,7 +9387,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <tr key={emp.id} style={skin?.schedule ? skin.schedule.row(T,ei) : {borderBottom:`1px solid ${T.border}`,background:ei%2===0?T.surface:"#FDFCFA"}}>
                             <td className="emp-name-cell" style={{padding:"10px 14px",verticalAlign:"middle",minWidth:180,maxWidth:220}}>
                               <div style={{display:"flex",alignItems:"center",gap:10}}>
-                                <div style={skin?.schedule ? skin.schedule.avatar(T) : {width:34,height:34,borderRadius:"50%",background:emp.color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:13,flexShrink:0}}>{skin?.schedule ? skin.schedule.initials(emp.name) : (emp.name?emp.name[0].toUpperCase():"?")}</div>
+                                <div style={skin?.schedule ? skin.schedule.avatar(T,emp.color) : {width:34,height:34,borderRadius:"50%",background:emp.color,display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:800,fontSize:13,flexShrink:0}}>{skin?.schedule ? skin.schedule.initials(emp.name) : (emp.name?emp.name[0].toUpperCase():"?")}</div>
                                 <div style={{minWidth:0}}>
                                   <div style={{fontWeight:skin?.schedule?600:700,fontSize:skin?.schedule?16:13,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",color:T.text}}>{emp.name||"New"}</div>
                                   {emp.role&&!skin?.schedule&&<div style={{fontSize:11,color:T.sub,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",marginTop:1}}>{emp.role}</div>}
@@ -9415,7 +9415,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                       onDragStart={e=>{ e.dataTransfer.effectAllowed="move"; setDraggedShift({empId:emp.id,weekKey:activeWeek,dayIdx:di,shift}); }}
                                       onDragEnd={()=>{ setDraggedShift(null); setDragOverCell(null); }}>
                                       <div className="shift-badge" onClick={()=>setOpenCell({empId:emp.id,weekKey:activeWeek,dayIdx:di})}
-                                        style={skin?.schedule ? skin.schedule.shift(T, st.color, draggedShift?.empId===emp.id&&draggedShift?.dayIdx===di) : {background:emp.color,color:"white",borderRadius:10,padding:"8px 6px",cursor:"grab",fontSize:11,lineHeight:1.4,transition:"opacity 0.12s",opacity:draggedShift?.empId===emp.id&&draggedShift?.dayIdx===di?0.4:1,minHeight:46,display:"flex",flexDirection:"column",justifyContent:"center"}}>
+                                        style={skin?.schedule ? skin.schedule.shift(T, st.color, draggedShift?.empId===emp.id&&draggedShift?.dayIdx===di, emp.color) : {background:emp.color,color:"white",borderRadius:10,padding:"8px 6px",cursor:"grab",fontSize:11,lineHeight:1.4,transition:"opacity 0.12s",opacity:draggedShift?.empId===emp.id&&draggedShift?.dayIdx===di?0.4:1,minHeight:46,display:"flex",flexDirection:"column",justifyContent:"center"}}>
                                         <div style={skin?.schedule ? skin.schedule.chip(T) : {background:"rgba(255,255,255,0.22)",borderRadius:4,padding:"2px 6px",fontSize:9,fontWeight:800,marginBottom:4,letterSpacing:"0.05em",color:"white"}}>
                                           {types.length>1?`${st.label} +${types.length-1}`:(skin?.schedule ? st.label : st.label.toUpperCase())}
                                         </div>

@@ -2,6 +2,7 @@
 // budget, publish); this file only answers "what should this part look like".
 import { tok } from "./tokens.js";
 
+const ink = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "#FFFFFF"; const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? "#0B1410" : "#FFFFFF"; };
 const tint = (hex, a) => (/^#[0-9a-f]{6}$/i.test(hex || "") ? hex + a : hex || "#22C55E");
 
 export default {
@@ -58,11 +59,11 @@ export default {
   thHrs(T) { return { padding: "12px 8px", textAlign: "center", color: tok(T).sub, fontSize: 11, fontWeight: 800, letterSpacing: "0.1em" }; },
   alt(T) { return tok(T).mode === "dark" ? "rgba(247,244,238,0.03)" : "rgba(28,43,34,0.035)"; },
   row(T, i) { const k = tok(T); return { borderBottom: `1px solid ${k.line}`, background: "transparent" }; },
-  shift(T, color, dragging) {
-    const k = tok(T), c = color || "#22C55E";
-    return { background: tint(c, k.mode === "dark" ? "26" : "22"), color: k.ink, borderRadius: 10, padding: "8px 10px", cursor: "grab",
+  shift(T, color, dragging, empColor) {
+    const k = tok(T), c = color || "#22C55E", tintC = c; // block follows the shift type; the employee colour lives on the avatar
+    return { background: tint(tintC, k.mode === "dark" ? "26" : "22"), color: k.ink, borderRadius: 10, padding: "8px 10px", cursor: "grab",
       fontSize: 11, lineHeight: 1.35, transition: "opacity .12s, filter .12s", opacity: dragging ? 0.4 : 1, minHeight: 48,
-      display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", textAlign: "left", boxShadow: `inset 3px 0 0 ${c}` };
+      display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", textAlign: "left", boxShadow: `inset 4px 0 0 ${c}` };
   },
   time: { fontWeight: 800, fontSize: 14, order: 1 },
   chip(T) { return { order: 2, fontSize: 10.5, fontWeight: 600, color: tok(T).sub, marginTop: 1 }; },
@@ -76,10 +77,10 @@ export default {
   segBtn(T, on) { const k = tok(T), d = k.mode === "dark";
     return { border: "none", cursor: "pointer", borderRadius: 999, padding: "9px 18px", fontSize: 13.5, fontWeight: 700,
       background: on ? (d ? "#1C2B22" : "#E4F0E6") : "transparent", color: on ? k.ink : k.sub }; },
-  avatar(T) { const k = tok(T), d = k.mode === "dark";
+  avatar(T, color) { const k = tok(T), d = k.mode === "dark", has = /^#[0-9a-f]{6}$/i.test(color || "");
     return { width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
-      background: d ? "#16231B" : "#E4F0E6", color: k.good, fontWeight: 800, fontSize: 12, letterSpacing: 0.3,
-      boxShadow: d ? "inset 0 1px 0 rgba(247,244,238,.08)" : "0 0 0 1px rgba(28,43,34,.08)" }; },
+      background: has ? color : (d ? "#16231B" : "#E4F0E6"), color: has ? ink(color) : k.good, fontWeight: 800, fontSize: 12, letterSpacing: 0.3,
+      boxShadow: d ? "inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 1px rgba(247,244,238,.10)" : "0 0 0 1px rgba(28,43,34,.10)" }; },
   initials(name) { const w = String(name || "?").trim().split(/\s+/); return ((w[0] || "?")[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0][1] || ""))).toUpperCase(); },
   dayNum(T, today) { const k = tok(T); return { fontSize: 22, fontWeight: 700, marginTop: 1, color: today ? k.good : k.ink, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, lineHeight: 1.2 }; },
   costLabel(T) { return { padding: "14px 16px", color: tok(T).sub, fontWeight: 800, fontSize: 11, letterSpacing: "0.08em", lineHeight: 1.7 }; },
