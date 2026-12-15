@@ -3,10 +3,11 @@
 // `skin?.Slot ? <skin.Slot .../> : (original layout)` switch in App.jsx.
 import OverviewKpis from "./OverviewKpis.jsx";
 import OverviewPanels from "./OverviewPanels.jsx";
+import { safe } from "./kit.jsx";
 
 export default {
   id: "verix",
-  OverviewKpis,
-  OverviewPanels,
+  OverviewKpis: safe(OverviewKpis),
+  OverviewPanels: safe(OverviewPanels),
   // Next: ScheduleGrid, VerixPage
 };

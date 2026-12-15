@@ -22,13 +22,13 @@ export function Card({ k, feat, style, children, className, pad = "16px 18px" })
 
 // Fine line with a soft area fill. Non-uniform scaling is fine for the stroke.
 export function Line({ k, data, w = 420, h = 120, pad = 8, grid = true }) {
+  const gid = React.useId().replace(/:/g, "");
   const d = (data || []).filter(v => v != null && isFinite(v));
   if (d.length < 2) return null;
   const mn = Math.min(...d) - 0.6, mx = Math.max(...d) + 0.6;
   const x = i => pad + i * (w - 2 * pad) / (d.length - 1);
   const y = v => h - pad - (v - mn) / ((mx - mn) || 1) * (h - 2 * pad);
   const path = d.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  const gid = React.useId().replace(/:/g, "");
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" height="100%" preserveAspectRatio="none" style={{ display: "block", overflow: "visible" }} aria-hidden="true">
       <defs><linearGradient id={gid} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#22C55E" stopOpacity=".28" /><stop offset="1" stopColor="#22C55E" stopOpacity="0" /></linearGradient></defs>
@@ -91,6 +91,7 @@ export function niceRange(lo, hi, target = 4) {
 // Line chart with a real scale: y ticks that follow the data, dated x labels,
 // and exact values on the first, last, highest and lowest points.
 export function AxisLine({ k, data, labels = [], fmt = v => String(v), h = 170, valueColor }) {
+  const gid = React.useId().replace(/:/g, "");
   const ref = React.useRef(null);
   const [W, setW] = React.useState(560);
   React.useEffect(() => {
@@ -107,7 +108,6 @@ export function AxisLine({ k, data, labels = [], fmt = v => String(v), h = 170, 
   const y = v => top + (h - top - bot) * (1 - (v - sc.lo) / ((sc.hi - sc.lo) || 1));
   const pts = d.map((v, i) => (v == null ? null : [x(i), y(v), v, i])).filter(Boolean);
   const path = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-  const gid = React.useId().replace(/:/g, "");
   const iMax = pts.reduce((b, p, i) => (p[2] > pts[b][2] ? i : b), 0), iMin = pts.reduce((b, p, i) => (p[2] < pts[b][2] ? i : b), 0);
   const show = new Set([0, pts.length - 1, iMax, iMin]);
   const last = pts.length - 1;
@@ -136,3 +136,15 @@ export function AxisLine({ k, data, labels = [], fmt = v => String(v), h = 170, 
     </div>
   );
 }
+
+// Wraps a skin section. If it ever throws, show a small notice instead of a white screen.
+export class Safe extends React.Component {
+  constructor(p) { super(p); this.state = { bad: false }; }
+  static getDerivedStateFromError() { return { bad: true }; }
+  componentDidCatch(e) { try { console.error("Skin section failed:", e); } catch {} }
+  render() {
+    if (!this.state.bad) return this.props.children;
+    return <div role="alert" style={{ padding: 16, borderRadius: 14, border: "1px solid rgba(128,128,128,.3)", fontSize: 13 }}>This section couldn't load. Refresh the page to try again.</div>;
+  }
+}
+export const safe = Comp => function SafeSection(props) { return <Safe><Comp {...props} /></Safe>; };
