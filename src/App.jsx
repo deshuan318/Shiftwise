@@ -11,7 +11,7 @@ import {
 } from "recharts";
 
 
-import { getSkin } from "./skins/index.js";// UI Batch 1/2 look: pastel metric cards, light panels, quiet axes
+import { getSkin, setSkinMode } from "./skins/index.js";// UI Batch 1/2 look: pastel metric cards, light panels, quiet axes
 const UI = {
   ink: "#1C2B22", sub: "#5E6B63", line: "#E6E8E4", panel: "#F7F8F6",
   pastels: ["#E4EFFB", "#ECEAFB", "#E4F3EC", "#F7EFE2"],
@@ -1552,8 +1552,10 @@ export default function App() {
     return valid.includes(hash) ? hash : "grid";
   });
   const [themeId,     setThemeId]     = useState(() => { try { const t = localStorage.getItem("sw_theme"); return t && THEMES[t] ? t : "fieldwork"; } catch { return "fieldwork"; } });
+  const [uiStyle, setUiStyle] = useState(() => { try { return localStorage.getItem("sw_ui") === "classic" ? "classic" : "verix"; } catch { return "verix"; } });
   const T = THEMES[themeId] || THEMES.fieldwork;
   Object.assign(UI, UI_DEFAULT, T.ui || {});
+  setSkinMode(uiStyle);
   const skin = getSkin(T);
   const [biz,         setBiz]         = useState("My Business");
   const [setupComplete, setSetupComplete] = useState(true);   // true = skip setup
@@ -7108,6 +7110,9 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
   useEffect(() => {
     try { localStorage.setItem("sw_theme", themeId); } catch {}
   }, [themeId]);
+  useEffect(() => {
+    try { localStorage.setItem("sw_ui", uiStyle); } catch {}
+  }, [uiStyle]);
 
   // Weather: asks the server to fill any missing recent days and return current
   // conditions + forecast. Runs on load and after the address is saved, so
@@ -10935,7 +10940,24 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     {gf("appearance") && (
                     <div>
                       {!skin?.settings && <div style={{fontSize:13, fontWeight:800, color:T.text, marginBottom:4, paddingLeft:2}}>Appearance</div>}
-                      <div style={{fontSize:12, color:T.sub, marginBottom:12, paddingLeft:2}}>Choose a color scheme.</div>
+                      <div style={{fontSize:12, color:T.sub, marginBottom:8, paddingLeft:2, fontWeight:700}}>Layout</div>
+                      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(210px,1fr))",gap:10,marginBottom:22}}>
+                        {[["verix","Verix","New layout: glass cards, pill tabs, cleaner schedule."],["classic","Classic","The original layout."]].map(([id,nm,ds])=>{
+                          const on = uiStyle === id;
+                          return (
+                            <div key={id} role="button" tabIndex={0} aria-pressed={on} className={skin?.settings ? "vset-lay"+(on?" on":"") : undefined}
+                              onClick={()=>setUiStyle(id)} onKeyDown={e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); setUiStyle(id); } }}
+                              style={{cursor:"pointer",borderRadius:T.radius,padding:"12px 14px",border:`2px solid ${on?T.accent:T.border}`,background:T.surface,boxShadow:on?`0 0 0 3px ${T.accent}28`:"none"}}>
+                              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                                <span style={{fontWeight:800,fontSize:13,color:T.text}}>{nm}</span>
+                                {on && <span style={{fontSize:11,fontWeight:800,color:T.accent}}>● Active</span>}
+                              </div>
+                              <div style={{fontSize:11,color:T.sub,marginTop:4}}>{ds}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div style={{fontSize:12, color:T.sub, marginBottom:8, paddingLeft:2, fontWeight:700}}>Colors</div>
                       <div className={skin?.settings ? "vset-themes" : undefined} style={{display:"flex",flexDirection:"column",gap:10}}>
                         {Object.values(THEMES).map(theme => {
                           const isActive = themeId === theme.id;

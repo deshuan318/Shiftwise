@@ -6,8 +6,8 @@ import { Orb } from "./kit.jsx";
 
 function Mini({ k }) {
   return <div aria-hidden="true" style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
-    background: "radial-gradient(circle at 36% 30%, #D5FBE8 0%, #6EE7B7 20%, #22C55E 50%, #0B5A33 100%)",
-    boxShadow: k.mode === "dark" ? "0 0 14px rgba(34,197,94,.4)" : "0 2px 8px rgba(34,197,94,.35)" }} />;
+    background: "radial-gradient(circle at 36% 30%, #D5FBE8 0%, var(--vhi,#6EE7B7) 20%, var(--vacc,#22C55E) 50%, #0B5A33 100%)",
+    boxShadow: k.mode === "dark" ? "0 0 14px rgba(var(--vacc-rgb,34,197,94),.4)" : "0 2px 8px rgba(var(--vacc-rgb,34,197,94),.35)" }} />;
 }
 
 export default function VerixPage({ T, loadChips, askChip, monthlyCount, logTyped }) {
@@ -82,7 +82,7 @@ export default function VerixPage({ T, loadChips, askChip, monthlyCount, logType
   });
   const empty = msgs.length === 0 && !thinking;
   const focusRing = open
-    ? { border: "1px solid rgba(34,197,94,.6)", boxShadow: `0 0 0 3px rgba(34,197,94,.14), 0 0 44px rgba(34,197,94,${dark ? ".16" : ".12"})` }
+    ? { border: "1px solid rgba(var(--vacc-rgb,34,197,94),.6)", boxShadow: `0 0 0 3px rgba(var(--vacc-rgb,34,197,94),.14), 0 0 44px rgba(var(--vacc-rgb,34,197,94),${dark ? ".16" : ".12"})` }
     : { border: `1px solid ${k.line}`, boxShadow: k.edge };
 
   return (
@@ -118,7 +118,7 @@ export default function VerixPage({ T, loadChips, askChip, monthlyCount, logType
             {m.role === "verix" && <Mini k={k} />}
             <div style={bubble(m.role)}>
               {m.text}
-              {m.tag && <div style={{ marginTop: 9, fontSize: 11.5, color: k.good, fontWeight: 700, letterSpacing: .2 }}>{m.tag}</div>}
+              {m.tag && <div style={{ marginTop: 9, fontSize: 11.5, color: k.hi, fontWeight: 700, letterSpacing: .2 }}>{m.tag}</div>}
             </div>
           </div>
         ))}
@@ -148,7 +148,7 @@ export default function VerixPage({ T, loadChips, askChip, monthlyCount, logType
                     return (
                       <div key={c.id} className="vp-row" role="option" aria-selected={on}
                         onMouseDown={e => { e.preventDefault(); pick(c); }} onMouseEnter={() => setHi(idx)}
-                        style={{ padding: "9px 12px", borderRadius: 10, fontSize: 14, fontWeight: 600, cursor: "pointer", background: on ? k.faint : "transparent", boxShadow: on ? "inset 2px 0 0 #22C55E" : "none" }}>
+                        style={{ padding: "9px 12px", borderRadius: 10, fontSize: 14, fontWeight: 600, cursor: "pointer", background: on ? k.faint : "transparent", boxShadow: on ? "inset 2px 0 0 var(--vacc,#22C55E)" : "none" }}>
                         {c.label}
                       </div>
                     );
@@ -163,7 +163,7 @@ export default function VerixPage({ T, loadChips, askChip, monthlyCount, logType
               onChange={e => { setText(e.target.value); setOpen(true); setHi(0); }} onKeyDown={onKey}
               style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontSize: 15, color: k.ink, padding: "8px 0", minWidth: 0 }} />
             <button onMouseDown={e => e.preventDefault()} onClick={submit} disabled={thinking || !text.trim()} aria-label="Send"
-              style={{ border: "none", borderRadius: "50%", width: 42, height: 42, flexShrink: 0, background: text.trim() && !thinking ? k.em : k.faint, color: text.trim() && !thinking ? k.onAccent : k.sub, fontSize: 18, fontWeight: 800, cursor: text.trim() && !thinking ? "pointer" : "default", boxShadow: text.trim() && !thinking ? "0 0 18px rgba(34,197,94,.45)" : "none" }}>↑</button>
+              style={{ border: "none", borderRadius: "50%", width: 42, height: 42, flexShrink: 0, background: text.trim() && !thinking ? k.em : k.faint, color: text.trim() && !thinking ? k.onAccent : k.sub, fontSize: 18, fontWeight: 800, cursor: text.trim() && !thinking ? "pointer" : "default", boxShadow: text.trim() && !thinking ? "0 0 18px rgba(var(--vacc-rgb,34,197,94),.45)" : "none" }}>↑</button>
           </div>
         </div>
       </div>

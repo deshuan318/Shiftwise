@@ -5,4 +5,8 @@ import verix from "./verix/index.js";
 
 const SKINS = { verix };
 
-export const getSkin = T => (T && SKINS[T.skin]) || null;
+// Layout style is chosen separately from the colour theme (Settings > Appearance).
+// "classic" turns every skin off, so the original layout renders with any colours.
+let MODE = "verix";
+export const setSkinMode = m => { MODE = m === "classic" ? "classic" : "verix"; };
+export const getSkin = T => (MODE === "classic" ? null : (T && SKINS[T.skin]) || null);

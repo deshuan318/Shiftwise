@@ -10,6 +10,7 @@ import schedule from "./schedule.js";
 import coverage from "./coverage.js";
 import insights from "./insights.js";
 import settings from "./settings.js";
+import { vars } from "./tokens.js";
 
 export default {
   id: "verix",
@@ -21,5 +22,6 @@ export default {
   coverage,
   insights,
   settings,
+  vars,
   // Next: Dashboard charts
 };

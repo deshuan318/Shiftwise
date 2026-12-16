@@ -20,7 +20,7 @@ export function niceScale(maxVal, target = 5) {
 const axisMoney = t => `$${t >= 1000 ? (Math.round(t / 100) / 10) + "k" : t}`;
 const money = n => `$${n >= 1000 ? (n / 1000).toFixed(1) + "k" : Math.round(n)}`;
 const Empty = ({ k, children }) => <div style={{ minHeight: 140, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", color: k.sub, fontSize: 13, padding: "0 12px" }}>{children}</div>;
-const Link = ({ k, onClick, children }) => <button type="button" onClick={onClick} style={{ background: "none", border: "none", color: k.good, fontWeight: 700, fontSize: 12.5, cursor: "pointer", padding: 0, fontFamily: "inherit" }}>{children}</button>;
+const Link = ({ k, onClick, children }) => <button type="button" onClick={onClick} style={{ background: "none", border: "none", color: k.hi, fontWeight: 700, fontSize: 12.5, cursor: "pointer", padding: 0, fontFamily: "inherit" }}>{children}</button>;
 
 function SalesLabor({ k, c }) {
   // Draw at the real width so labels stay readable on a phone.
@@ -45,8 +45,8 @@ function SalesLabor({ k, c }) {
     <div ref={ref} style={{ width: "100%" }}>
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Sales and labor cost by day" style={{ display: "block" }}>
       <defs>
-        <linearGradient id="vkxbar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={k.mode === "dark" ? "#2E4538" : "#DDE8DD"} /><stop offset="1" stopColor={k.mode === "dark" ? "#1C2B22" : "#C9D9CB"} /></linearGradient>
-        <linearGradient id="vkxbest" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#6EE7B7" /><stop offset="1" stopColor="#22C55E" /></linearGradient>
+        <linearGradient id="vkxbar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={k.barA} /><stop offset="1" stopColor={k.barB} /></linearGradient>
+        <linearGradient id="vkxbest" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--vhi,#6EE7B7)" /><stop offset="1" stopColor="var(--vacc,#22C55E)" /></linearGradient>
       </defs>
       {ticks.map(t => (
         <g key={t}>
@@ -56,8 +56,8 @@ function SalesLabor({ k, c }) {
       ))}
       {c.days.map((d, i) => d.sales != null && d.sales > 0 && (
         <g key={d.day}>
-          <rect x={cx(i) - bw / 2} y={y(d.sales)} width={bw} height={Math.max(2, H - bot - y(d.sales))} rx="9" fill={i === best ? "url(#vkxbest)" : "url(#vkxbar)"} style={i === best ? { filter: "drop-shadow(0 0 10px rgba(34,197,94,.45))" } : undefined} />
-          <text x={cx(i)} y={y(d.sales) - 7} textAnchor="middle" fontSize="11" fontWeight="700" fill={i === best ? k.good : k.sub} style={{ fontVariantNumeric: "tabular-nums" }}>{`$${Math.round(d.sales).toLocaleString()}`}</text>
+          <rect x={cx(i) - bw / 2} y={y(d.sales)} width={bw} height={Math.max(2, H - bot - y(d.sales))} rx="9" fill={i === best ? "url(#vkxbest)" : "url(#vkxbar)"} style={i === best ? { filter: "drop-shadow(0 0 10px rgba(var(--vacc-rgb,34,197,94),.45))" } : undefined} />
+          <text x={cx(i)} y={y(d.sales) - 7} textAnchor="middle" fontSize="11" fontWeight="700" fill={i === best ? k.hi : k.sub} style={{ fontVariantNumeric: "tabular-nums" }}>{`$${Math.round(d.sales).toLocaleString()}`}</text>
         </g>
       ))}
       <path d={line} fill="none" stroke={k.mode === "dark" ? "#F2B866" : "#8A4B1E"} strokeWidth="1.8" strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" />
@@ -90,7 +90,7 @@ export default function OverviewPanels({ T, data }) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
           <Lab k={k}>Sales vs. labor</Lab>
           <div style={{ display: "flex", gap: 14, fontSize: 12, fontWeight: 600, color: k.sub }}>
-            <span><span style={{ display: "inline-block", width: 12, height: 8, borderRadius: 3, background: "#22C55E", marginRight: 6 }} />Sales (best day)</span>
+            <span><span style={{ display: "inline-block", width: 12, height: 8, borderRadius: 3, background: "var(--vacc,#22C55E)", marginRight: 6 }} />Sales (best day)</span>
             <span><span style={{ display: "inline-block", width: 16, borderTop: `2px dashed ${k.warn}`, verticalAlign: "middle", marginRight: 6 }} />Labor cost</span>
           </div>
         </div>
@@ -110,7 +110,7 @@ export default function OverviewPanels({ T, data }) {
                     <span style={{ fontWeight: 700, color: k.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.name}</span>
                     <span style={{ ...num, color: k.sub, whiteSpace: "nowrap" }}>{r.salesText} · {r.units}</span>
                   </div>
-                  <div style={{ height: 4, background: k.faint, borderRadius: 2, marginTop: 6 }}><div style={{ height: 4, borderRadius: 2, width: `${r.pct}%`, background: "linear-gradient(90deg,#22C55E,#6EE7B7)" }} /></div>
+                  <div style={{ height: 4, background: k.faint, borderRadius: 2, marginTop: 6 }}><div style={{ height: 4, borderRadius: 2, width: `${r.pct}%`, background: "linear-gradient(90deg,var(--vacc,#22C55E),var(--vhi,#6EE7B7))" }} /></div>
                 </div>
               ))}
               <Link k={k} onClick={items.onAll}>All items in Report Builder →</Link>
@@ -131,7 +131,7 @@ export default function OverviewPanels({ T, data }) {
                   <span style={{ fontWeight: 700, color: k.ink }}>{h.name}</span>
                   <span style={{ ...num, fontWeight: 700, color: h.over ? k.warn : k.sub }}>{h.hours}h{h.over ? " · OVERTIME" : ""}</span>
                 </div>
-                <div style={{ height: 6, background: k.faint, borderRadius: 3, marginTop: 6, position: "relative" }}>{maxH >= 40 && <div title="40 hour overtime line" style={{ position: "absolute", left: `${40 / maxH * 100}%`, top: -3, width: 1.5, height: 12, background: k.sub, opacity: 0.7 }} />}<div style={{ height: 6, borderRadius: 3, width: `${Math.min(100, h.hours / maxH * 100)}%`, background: h.over ? k.warn : "linear-gradient(90deg,#22C55E,#6EE7B7)" }} /></div>
+                <div style={{ height: 6, background: k.faint, borderRadius: 3, marginTop: 6, position: "relative" }}>{maxH >= 40 && <div title="40 hour overtime line" style={{ position: "absolute", left: `${40 / maxH * 100}%`, top: -3, width: 1.5, height: 12, background: k.sub, opacity: 0.7 }} />}<div style={{ height: 6, borderRadius: 3, width: `${Math.min(100, h.hours / maxH * 100)}%`, background: h.over ? k.warn : "linear-gradient(90deg,var(--vacc,#22C55E),var(--vhi,#6EE7B7))" }} /></div>
               </div>
             ))}
           </div>

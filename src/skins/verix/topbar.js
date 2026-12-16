@@ -17,9 +17,9 @@ export default {
       ${d ? "" : `.vtop .top-stats svg[stroke="#FFFFFF"]{stroke:#1C2B22}`}
       .vtop .nav-tab-btn:hover{color:${k.ink} !important}
       .vtop .nav-tab-btn:focus{outline:none}
-      .vtop .nav-tab-btn:focus-visible{outline:2px solid #22C55E;outline-offset:2px}
+      .vtop .nav-tab-btn:focus-visible{outline:2px solid var(--vacc,#22C55E);outline-offset:2px}
       .vtop .biz-input{color:${k.ink} !important}
-      .vtop .biz-input:focus{box-shadow:0 0 0 2px rgba(34,197,94,.45);border-radius:8px}
+      .vtop .biz-input:focus{box-shadow:0 0 0 2px rgba(var(--vacc-rgb,34,197,94),.45);border-radius:8px}
       @media (prefers-reduced-motion:reduce){.vtop *{transition:none !important}}`;
   },
   bar(T) {
@@ -33,7 +33,7 @@ export default {
   logo(T) {
     const d = dark(T);
     return { width: 40, height: 40, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
-      fontSize: 19, fontWeight: 800, background: d ? "#1C2B22" : "#E4F0E6", color: d ? "#6EE7B7" : "#157A47",
+      fontSize: 19, fontWeight: 800, background: k.feat, color: d ? "var(--vhi,#6EE7B7)" : "#157A47",
       boxShadow: d ? "inset 0 1px 0 rgba(247,244,238,0.12)" : "inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 1px rgba(28,43,34,0.08)" };
   },
   tab(T, active) {
@@ -41,10 +41,10 @@ export default {
     return {
       display: "inline-flex", alignItems: "center", gap: 8, cursor: "pointer", whiteSpace: "nowrap", transition: "all 0.15s",
       borderRadius: 999, padding: "9px 16px", fontWeight: 600, fontSize: 14.5,
-      background: active ? (d ? "#1C2B22" : "#E4F0E6") : "transparent",
+      background: active ? (k.feat) : "transparent",
       color: active ? k.ink : k.sub,
       border: active ? `1px solid ${d ? "rgba(247,244,238,0.12)" : "rgba(28,43,34,0.12)"}` : "1px solid transparent",
     };
   },
-  dot: { width: 6, height: 6, borderRadius: "50%", background: "#22C55E", boxShadow: "0 0 8px #22C55E", flexShrink: 0 },
+  dot: { width: 6, height: 6, borderRadius: "50%", background: "var(--vacc,#22C55E)", boxShadow: "0 0 8px var(--vacc,#22C55E)", flexShrink: 0 },
 };

@@ -22,7 +22,7 @@ export default {
       .vcov .vcov-btn{background:transparent !important;color:${k.ink} !important;border:1px solid ${bd} !important;border-radius:999px !important;padding:9px 16px !important;font-size:13px !important;font-weight:700 !important}
       .vcov .vcov-btn:hover{background:${k.faint} !important}
       .vcov .vcov-w{color:${k.warn} !important;border-color:${d ? "rgba(242,184,102,.45)" : "rgba(138,75,30,.4)"} !important}
-      .vcov .vcov-p{background:#22C55E !important;color:${k.onAccent} !important;border-color:transparent !important;box-shadow:0 0 18px rgba(34,197,94,.35)}
+      .vcov .vcov-p{background:var(--vacc,#22C55E) !important;color:${k.onAccent} !important;border-color:transparent !important;box-shadow:0 0 18px rgba(var(--vacc-rgb,34,197,94),.35)}
       .vcov .vcov-ch{background:transparent !important;border-bottom:1px solid ${k.line};padding:16px 20px !important}
       .vcov .vcov-ch span{color:${k.sub} !important;font-size:12.5px !important;font-weight:600 !important}
       .vcov .vcov-ch span:first-child,.vcov .vcov-ch > div > span:first-child{color:${k.ink} !important;font-size:16px !important;font-weight:800 !important}
@@ -37,15 +37,15 @@ export default {
   title: schedule.title,
   days() { return { display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 10 }; },
   day(T, sel) { const k = tok(T);
-    return { background: sel ? k.feat : k.surf, border: `1px solid ${sel ? "rgba(34,197,94,.5)" : k.line}`, borderRadius: 16, padding: "11px 8px 10px", textAlign: "center", cursor: "pointer", color: k.ink,
-      boxShadow: sel ? `0 0 0 3px rgba(34,197,94,.12), 0 0 40px rgba(34,197,94,.14), ${k.edge}` : k.edge, transition: "all .15s" }; },
-  dayName(T, sel) { const k = tok(T); return { fontSize: 11, fontWeight: 800, letterSpacing: "0.09em", color: sel ? k.good : k.sub }; },
+    return { background: sel ? k.feat : k.surf, border: `1px solid ${sel ? "rgba(var(--vacc-rgb,34,197,94),.5)" : k.line}`, borderRadius: 16, padding: "11px 8px 10px", textAlign: "center", cursor: "pointer", color: k.ink,
+      boxShadow: sel ? `0 0 0 3px rgba(var(--vacc-rgb,34,197,94),.12), 0 0 40px rgba(var(--vacc-rgb,34,197,94),.14), ${k.edge}` : k.edge, transition: "all .15s" }; },
+  dayName(T, sel) { const k = tok(T); return { fontSize: 11, fontWeight: 800, letterSpacing: "0.09em", color: sel ? k.hi : k.sub }; },
   dayNum() { return { fontSize: 22, fontWeight: 700, marginTop: 1, display: "flex", justifyContent: "center", alignItems: "center", gap: 6 }; },
   dayStat(T, tone) { const k = tok(T); return { fontSize: 11.5, marginTop: 3, fontWeight: 600, color: tone === "good" ? k.good : tone === "warn" ? k.warn : k.sub }; },
-  dot: { width: 6, height: 6, borderRadius: "50%", background: "#22C55E", boxShadow: "0 0 8px #22C55E" },
+  dot: { width: 6, height: 6, borderRadius: "50%", background: "var(--vacc,#22C55E)", boxShadow: "0 0 8px var(--vacc,#22C55E)" },
   tile(T, tone, featured) { const k = tok(T);
     return { background: k.surf, border: `1px solid ${k.line}`, boxShadow: k.edge, borderRadius: 18, padding: "14px 18px", minWidth: 0,
-      backgroundImage: featured ? `radial-gradient(120% 150% at 0% 0%, rgba(34,197,94,${(k.glow * 0.55).toFixed(2)}) 0%, rgba(34,197,94,0) 62%)` : "none" }; },
+      backgroundImage: featured ? `radial-gradient(120% 150% at 0% 0%, rgba(var(--vacc-rgb,34,197,94),${(k.glow * 0.55).toFixed(2)}) 0%, rgba(var(--vacc-rgb,34,197,94),0) 62%)` : "none" }; },
   tileLabel(T, tone) { const k = tok(T); return { fontSize: 11, fontWeight: 800, letterSpacing: "0.07em", textTransform: "uppercase", color: tone === "good" ? k.good : tone === "warn" ? k.warn : k.sub }; },
   tileNum() { return { fontSize: 36, fontWeight: 800, lineHeight: "44px", marginTop: 2 }; },
   tileDet(T, tone) { const k = tok(T); return { fontSize: 12.5, fontWeight: 500, color: tone === "good" ? k.good : tone === "warn" ? k.warn : k.sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }; },

@@ -43,3 +43,9 @@ register it in `index.js`, and set `skin: "studio"` on its themes. App.jsx does 
 | Schedule grid   | ScheduleGrid  | not started |
 | Verix page      | VerixPage     | not started |
 | Dashboard charts and lower panels | -  | not started |
+
+## Other themes
+Fieldwork, Commander, Precision and Classic now use this skin with their own accent. `tokens.js` builds their tokens from the theme palette; the accent reaches CSS through `--vacc`, `--vacc-rgb`, `--vhi` (set by `skin.vars(T)`). Status colours (on target, late, open) stay green/amber on every theme.
+
+## Layout vs colours
+Settings > Appearance has two separate choices. Layout (Verix or Classic) is stored in `sw_ui`; `setSkinMode()` in `index.js` makes `getSkin()` return null for Classic, so the original layout renders with any colour theme. Colours (six themes) are stored in `sw_theme`.
