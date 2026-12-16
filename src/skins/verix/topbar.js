@@ -33,7 +33,7 @@ export default {
   logo(T) {
     const d = dark(T);
     return { width: 40, height: 40, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
-      fontSize: 19, fontWeight: 800, background: k.feat, color: d ? "var(--vhi,#6EE7B7)" : "#157A47",
+      fontSize: 19, fontWeight: 800, background: tok(T).feat, color: tok(T).hi,
       boxShadow: d ? "inset 0 1px 0 rgba(247,244,238,0.12)" : "inset 0 1px 0 rgba(255,255,255,0.9), 0 0 0 1px rgba(28,43,34,0.08)" };
   },
   tab(T, active) {
