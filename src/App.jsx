@@ -6103,12 +6103,27 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       <div className="ov-wrap">
         <div className="ov-main ov-frame" style={skin?.OverviewKpis ? { background: "transparent", border: "none", boxShadow: "none", padding: 0 } : { background: UI.card, borderColor: UI.line }}>
           {/* Header */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+          <div /*dashhead:v1*/ className={skin?.coverage ? "vcov" : undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            {skin?.coverage && <style>{skin.coverage.css(T)}</style>}
+            {skin?.coverage ? (
+              <div style={skin.coverage.title.wrap}>
+                <div style={skin.coverage.title.kicker(T)}>Overview</div>
+                <div style={skin.coverage.title.range(T)}>{pwLabel}</div>
+                <input type="date" aria-label="Choose a week" value={payWeek} onChange={e=>{ if (e.target.value) setPayWeek(getSunday(e.target.value)); }}
+                  style={{opacity:0, position:"absolute", inset:0, cursor:"pointer", width:"100%", height:"100%"}}/>
+              </div>
+            ) : (
             <div>
               <h1 style={{ fontSize: 20, fontWeight: 800, color: C.ink, margin: 0, lineHeight: 1.2 }}>Overview</h1>
               <div style={{ fontSize: 12.5, color: C.sub, marginTop: 2 }}>{biz} · {pwLabel}</div>
             </div>
+            )}
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+              {skin?.coverage && <>
+                <button className="vcov-circ" aria-label="Previous week" onClick={() => setPayWeek(getSunday(addDays(payWeek, -7)))}>‹</button>
+                <button className="vcov-pill" onClick={() => setPayWeek(paySun)} disabled={payWeek === paySun} aria-disabled={payWeek === paySun}>Today</button>
+                <button className="vcov-circ" aria-label="Next week" onClick={() => setPayWeek(getSunday(addDays(payWeek, 7)))}>›</button>
+              </>}
               <div className="sw-datebar" style={{ display: "flex", alignItems: "center", gap: 6, background: C.panel, border: `1px solid ${C.line}`, borderRadius: 12, padding: 4 }}>
               <button aria-label="Previous week" onClick={() => setPayWeek(getSunday(addDays(payWeek, -7)))} style={{ ...btnGhost, width: 40, padding: 0 }}>‹</button>
               <span style={{ fontSize: 12.5, fontWeight: 700, color: C.ink, padding: "0 4px", whiteSpace: "nowrap", minWidth: 132, textAlign: "center", fontVariantNumeric: "tabular-nums" }}>{payWeek === paySun ? "This week" : pwLabel}</span>
@@ -10142,7 +10157,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 {[["overview","Overview"],["reports","Report Builder"]].map(([v,lbl])=>(
                   <button key={v} role="tab" aria-selected={dashSub===v || (v==="overview" && dashSub==="daily")} onClick={()=>setDashSub(v)} style={{
                     background:(dashSub===v || (v==="overview" && dashSub==="daily"))?T.dark:T.muted, color:(dashSub===v || (v==="overview" && dashSub==="daily"))?"white":T.sub,
-                    border:"none",borderRadius:8,padding:"8px 18px",fontWeight:700,fontSize:13,cursor:"pointer",transition:"all 0.15s",minHeight:40
+                    border:"none",borderRadius:8,padding:"8px 18px",fontWeight:700,fontSize:13,cursor:"pointer",transition:"all 0.15s",minHeight:40,
+                    ...(skin?.schedule ? skin.schedule.subTab(T, dashSub===v || (v==="overview" && dashSub==="daily")) : null)
                   }}>{lbl}</button>
                 ))}
               </div>
