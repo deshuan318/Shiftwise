@@ -5962,7 +5962,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
     const actualPct = totalRevenue > 0 ? laborOnSalesDays / totalRevenue * 100 : null;
     const forecastWk = getForecast("thisWeek", salesData, payWeek);
     const projPct = forecastWk.hasEnoughData && forecastWk.total > 0 ? payWeekLabor / forecastWk.total * 100 : null;
-    const shownPct = laborPctMode === "projected" ? projPct : actualPct;
+    const noSchedule = !(payWeekLabor > 0);
+    const shownPct = noSchedule ? null : laborPctMode === "projected" ? projPct : actualPct;
     const pctTone = shownPct == null ? T.sub : shownPct > tgt + 5 ? "#A93226" : shownPct > tgt - 5 ? "#8A5A00" : "#1F6B48";
     const forecastNext7 = getForecast("next7", salesData, isDemoBiz ? DEMO_TODAY_ANCHOR : undefined);
     // Closed now → forecast the first week back instead of the (closed) next 7 days
@@ -6065,9 +6066,9 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
         },
         laborPct: {
           mode: laborPctMode, onMode: setLaborPctMode, tone: lpTone, target: tgt, trend: trendPct, labels: trendLbl,
-          value: weekClosed && shownPct == null ? (lastSeasonPct != null ? lastSeasonPct.toFixed(1) : "—") : shownPct != null ? shownPct.toFixed(1) : "—",
-          unit: (weekClosed && shownPct == null ? lastSeasonPct != null : shownPct != null) ? "%" : "",
-          note: weekClosed && shownPct == null ? (lastSeasonPct != null ? `Last season's average · target ${tgt}%` : "Closed for the season")
+          value: noSchedule ? "—" : weekClosed && shownPct == null ? (lastSeasonPct != null ? lastSeasonPct.toFixed(1) : "—") : shownPct != null ? shownPct.toFixed(1) : "—",
+          unit: noSchedule ? "" : (weekClosed && shownPct == null ? lastSeasonPct != null : shownPct != null) ? "%" : "",
+          note: noSchedule ? (weekClosed ? (lastSeasonPct != null ? `Closed · last season averaged ${lastSeasonPct.toFixed(1)}%` : "Closed for the season") : "No schedule set this week") : weekClosed && shownPct == null ? (lastSeasonPct != null ? `Last season's average · target ${tgt}%` : "Closed for the season")
             : shownPct != null ? `Target ${tgt}%${wkDelta != null ? ` · ${wkDelta >= 0 ? "▲" : "▼"} ${Math.abs(wkDelta).toFixed(1)} pts vs last week` : ""}`
             : laborPctMode === "projected" ? "Needs recent sales history" : "No sales recorded yet",
         },
@@ -6204,7 +6205,10 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                   ))}
                 </span>
               </span>
-              {weekClosed && shownPct == null ? (<>
+              {noSchedule ? (<>
+                <span style={kpiValue}>—</span>
+                <span style={{ fontSize: 11.5, color: C.sub }}>{(weekClosed ? (lastSeasonPct != null ? `Closed · last season averaged ${lastSeasonPct.toFixed(1)}%` : "Closed for the season") : "No schedule set this week")}</span>
+              </>) : weekClosed && shownPct == null ? (<>
                 <span style={kpiValue}>{lastSeasonPct != null ? `${lastSeasonPct.toFixed(1)}%` : "—"}</span>
                 <span style={{ fontSize: 11.5, color: C.sub }}>{lastSeasonPct != null ? `Last season's average · target ${tgt}%` : "Closed for the season"}</span>
               </>) : (<>
