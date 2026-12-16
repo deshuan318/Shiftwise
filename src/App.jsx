@@ -3852,10 +3852,10 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
         const b = byEmp[emp.id] || { hrs:0, pay:0 };
         return {
           label: emp.name,
-          laborcost__actual: totalRev > 0 ? Math.round((b.pay/totalRev)*1000)/10 : 0,
-          laborcost__rplh: b.hrs > 0 ? Math.round((totalRev/b.hrs)*100)/100 : 0,
+          laborcost__actual: totalRev > 0 ? Math.round((b.pay/totalRev)*1000)/10 : null,
+          laborcost__rplh: b.hrs > 0 ? Math.round((totalRev/b.hrs)*100)/100 : null,
         };
-      }).sort((a,b) => b.laborcost__actual - a.laborcost__actual);
+      }).sort((a,b) => (b.laborcost__actual ?? -1) - (a.laborcost__actual ?? -1));
       return { rows, truncated };
     }
 
@@ -3881,8 +3881,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       const pay = payByKey[key] || 0, hrs = hoursByKey[key] || 0, rev = revByKey[key] || 0;
       return {
         label: reportBucketLabel(key, grouping),
-        laborcost__actual: rev > 0 ? Math.round((pay/rev)*1000)/10 : 0,
-        laborcost__rplh: hrs > 0 ? Math.round((rev/hrs)*100)/100 : 0,
+        laborcost__actual: rev > 0 ? Math.round((pay/rev)*1000)/10 : null,
+        laborcost__rplh: hrs > 0 ? Math.round((rev/hrs)*100)/100 : null,
       };
     });
     return { rows, truncated };
@@ -3927,7 +3927,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
         label: reportBucketLabel(key, grouping),
         revenue__total: Math.round(b.revenue*100)/100,
         revenue__txns: b.txns,
-        revenue__avgTicket: b.txns>0 ? Math.round((b.revenue/b.txns)*100)/100 : 0,
+        revenue__avgTicket: b.txns>0 ? Math.round((b.revenue/b.txns)*100)/100 : null,
       };
     });
     return { rows, truncated: false };
@@ -4807,7 +4807,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           </button>
                         ) : <span style={{color:T.sub}}>Not enough history</span>}
                       </td>
-                      <td style={{padding:"11px 10px", textAlign:"right"}}>{d.scheduled > 0 ? `${d.scheduled}h` : "—"}</td>
+                      <td style={{padding:"11px 10px", textAlign:"right"}}>{`${d.scheduled || 0}h`}</td>
                       <td style={{padding:"11px 10px", textAlign:"right", fontWeight:700}}>{d.suggested != null ? `${d.suggested}h` : "—"}</td>
                       <td style={{padding:"11px 16px 11px 10px"}}><span style={{fontSize:11, fontWeight:800, padding:"3px 8px", borderRadius:6, background:c.bg, color:c.color, whiteSpace:"nowrap"}}>{c.label}</span></td>
                     </tr>
@@ -6051,7 +6051,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
       const wkDelta = shownPct != null && prevPct != null ? shownPct - prevPct : null;
       kpiData = {
         sales: {
-          text: weekClosed && totalRevenue === 0 ? "Closed" : totalRevenue > 0 ? fmtMoney(totalRevenue) : "—",
+          text: weekClosed && totalRevenue === 0 ? "Closed" : fmtMoney(totalRevenue),
           note: weekClosed && totalRevenue === 0 ? (lastSeasonSales > 0 ? `Last season: ${fmtMoney(lastSeasonSales)} total` : "Closed for the season")
             : salesDelta != null ? `${salesDelta >= 0 ? "▲" : "▼"} ${Math.abs(salesDelta).toFixed(1)}% vs. same days ${cmpLabel}`
             : totalRevenue > 0 ? `${wkSalesDays.length} day${wkSalesDays.length !== 1 ? "s" : ""} of sales` : "No sales recorded yet",
@@ -6092,7 +6092,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           rows: salesWk.days.map((d, i) => {
             const labor = laborWk.days[i].labor;
             const pc = d.revenue > 0 ? labor / d.revenue * 100 : null;
-            return { day: DAYS[i], salesText: d.revenue > 0 ? fmtMoney(d.revenue) : "—", laborText: labor > 0 ? fmtMoney(labor) : "—",
+            return { day: DAYS[i], salesText: fmtMoney(d.revenue || 0), laborText: fmtMoney(labor || 0),
               pctText: pc != null ? `${pc.toFixed(0)}%` : "—", tone: pc == null ? null : pc > tgt + 5 ? "bad" : pc > tgt - 5 ? "warn" : "good" };
           }),
         },
@@ -6146,7 +6146,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           <div className="ov-kpis">
             <div style={kpi(C.blue)}>
               <div style={kpiHead}><span style={kpiLabel}>Sales this week</span></div>
-              <span style={kpiValue}>{weekClosed && totalRevenue === 0 ? "Closed" : totalRevenue > 0 ? fmtMoney(totalRevenue) : "—"}</span>
+              <span style={kpiValue}>{weekClosed && totalRevenue === 0 ? "Closed" : fmtMoney(totalRevenue)}</span>
               <span style={{ fontSize: 11.5, color: C.sub }}>{weekClosed && totalRevenue === 0 ? (lastSeasonSales > 0 ? `Last season: ${fmtMoney(lastSeasonSales)} total` : "Closed for the season") : salesDelta != null ? <>{deltaChip(salesDelta)} vs. same days {cmpLabel}</> : totalRevenue > 0 ? `${wkSalesDays.length} day${wkSalesDays.length !== 1 ? "s" : ""} of sales` : "No sales recorded yet"}</span>
             </div>
             {(() => {
@@ -6317,8 +6317,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                 return (
                   <div key={d.date} style={{ display: "grid", gridTemplateColumns: "44px minmax(0,1fr) minmax(0,1fr) 64px", alignItems: "center", gap: 8, padding: "7px 0", borderTop: `1px solid ${C.line}`, fontVariantNumeric: "tabular-nums", fontSize: 12.5 }}>
                     <span style={{ fontWeight: 700, color: C.ink }}>{DAYS[i]}</span>
-                    <span style={{ color: d.revenue > 0 ? C.ink : C.sub, textAlign: "right" }}>{d.revenue > 0 ? fmtMoney(d.revenue) : "—"}</span>
-                    <span style={{ color: labor > 0 ? C.ink : C.sub, textAlign: "right" }}>{labor > 0 ? fmtMoney(labor) : "—"}</span>
+                    <span style={{ color: d.revenue > 0 ? C.ink : C.sub, textAlign: "right" }}>{fmtMoney(d.revenue || 0)}</span>
+                    <span style={{ color: labor > 0 ? C.ink : C.sub, textAlign: "right" }}>{fmtMoney(labor || 0)}</span>
                     <span style={{ textAlign: "right", fontWeight: 700, color: p == null ? C.sub : p > tgt + 5 ? "#A93226" : p > tgt - 5 ? "#8A5A00" : "#1F6B48" }}>{p != null ? `${p.toFixed(0)}%` : "—"}</span>
                   </div>
                 );
@@ -6394,8 +6394,8 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
     const wkRate = wk.total > 0 && wk.hrs > 0 ? wk.total / wk.hrs : null;
     const wkPct = wk.total > 0 && wk.labor > 0 ? wk.labor / wk.total * 100 : null;
     const pctColor = p => p == null ? sub : p > tgt + 5 ? "#A93226" : p > tgt - 5 ? "#8A5A00" : "#1F6B48";
-    const money = n => n > 0 ? fmtMoney(n) : "—";
-    const hrsTxt = h => h > 0 ? `${Math.round(h * 10) / 10}h` : "—";
+    const money = n => fmtMoney(n || 0);
+    const hrsTxt = h => `${Math.round((h || 0) * 10) / 10}h`;
 
     // Cash form defaults to today (or the week's last day when viewing another week)
     const todayIdx = dates.indexOf(demoToday);
@@ -6435,7 +6435,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
           <div style={{ flex: "1 1 250px", maxWidth: 300, minWidth: 240, display: "flex", flexDirection: "column", gap: 12 }}>
             <section style={{ ...card, display: "flex", flexDirection: "column", gap: 10 }}>
               <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.06em", color: sub }}>SALES THIS WEEK</div>
-              <div style={{ fontSize: 32, fontWeight: 800, lineHeight: 1.1 }}>{wk.total > 0 ? fmtMoney(wk.total) : "—"}</div>
+              <div style={{ fontSize: 32, fontWeight: 800, lineHeight: 1.1 }}>{fmtMoney(wk.total || 0)}</div>
               <div style={{ height: 10, borderRadius: 5, background: wk.total > 0 ? tan : line, overflow: "hidden" }}>
                 <div style={{ width: `${squarePct}%`, height: "100%", background: "#3E6B52" }} />
               </div>
@@ -8922,7 +8922,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       {totalSched>0&&<div style={{fontSize:10,color:T.sub,fontWeight:600,marginTop:1}}>/{totalSched}h sched</div>}
                       {totalPay>0&&<div style={{fontSize:11,color:T.accent,fontWeight:700,marginTop:2}}>${totalPay.toFixed(0)}</div>}
                       {totalActual>40&&<div style={{fontSize:9,color:skin?.schedule ? skin.schedule.warn(T) : UI.bad,fontWeight:skin?.schedule ? 800 : 700,marginTop:2}}>{skin?.schedule ? "OVERTIME" : "OT"}</div>}
-                    </> : <span style={{color:T.border,fontSize:11}}>—</span>}
+                    </> : <div style={{fontWeight:800,fontSize:15,color:T.sub}}>0h</div>}
                   </td>
                 </tr>
               );
@@ -8939,7 +8939,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                     {dh>0?<>
                       <div style={{color:T.accent,fontSize:13}}>{parseFloat(dh.toFixed(1))}h</div>
                       <div style={{color:"#4CAF7D",fontSize:11,fontWeight:700,marginTop:1}}>${dpay.toFixed(0)}</div>
-                    </>:<span style={{color:UI.text}}>—</span>}
+                    </>:<><div style={{color:T.sub,fontSize:13}}>0h</div><div style={{color:T.sub,fontSize:11,fontWeight:700,marginTop:1}}>$0</div></>}
                   </td>
                 );
               })}
@@ -9515,7 +9515,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                           <td style={sk.costLabel(T)}>LABOR COST<br/>SALES / LABOR HR</td>
                           {DAYS.map((_,i)=>{ const low=avg!=null && per[i]!=null && per[i]<avg*0.75; const bar=sk.bar(T,dp[i]/maxP*100,low);
                             return (<td key={i} style={{padding:"12px 6px",textAlign:"center",verticalAlign:"top"}}>
-                              {dp[i]>0 ? <><div style={sk.cost(T)}>${dp[i].toFixed(0)}</div><div style={bar.track}><div style={bar.fill}/></div><div style={sk.perHr(T,low)}>{per[i]!=null ? `$${per[i].toFixed(2)}${low?" low":""}` : "—"}</div></> : <span style={{color:T.sub}}>—</span>}
+                              {dp[i]>0 ? <><div style={sk.cost(T)}>${dp[i].toFixed(0)}</div><div style={bar.track}><div style={bar.fill}/></div><div style={sk.perHr(T,low)}>{per[i]!=null ? `$${per[i].toFixed(2)}${low?" low":""}` : "—"}</div></> : <div style={sk.cost(T)}>$0</div>}
                             </td>); })}
                           <td/>
                         </tr>);
@@ -9531,7 +9531,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                               {dh>0?<>
                                 <div style={{color:T.accent,fontSize:13}}>{dh}h</div>
                                 <div style={{color:"#4CAF7D",fontSize:11,fontWeight:700,marginTop:1}}>${dp.toFixed(0)}</div>
-                              </>:<span style={{color:UI.text}}>—</span>}
+                              </>:<><div style={{color:T.sub,fontSize:13}}>0h</div><div style={{color:T.sub,fontSize:11,fontWeight:700,marginTop:1}}>$0</div></>}
                             </td>
                           );
                         })}
@@ -10131,7 +10131,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             <div style={{display:"flex", gap:12, alignItems:"baseline"}}>
                               <span style={{fontSize:11, color:T.sub}}>{scheduledHrs}h sched</span>
                               <span style={{fontSize:13, fontWeight:800, color:barColor}}>{actualHrs.toFixed(1)}h actual</span>
-                              {delta !== 0 && <span style={{fontSize:10, color:barColor, fontWeight:700}}>{delta>0?"+":""}{delta.toFixed(1)}h</span>}
+                              {<span style={{fontSize:10, color:barColor, fontWeight:700}}>{delta>0?"+":""}{delta.toFixed(1)}h</span>}
                             </div>
                           </div>
                           <div style={{height:6, background:T.muted, borderRadius:3, overflow:"hidden"}}>
@@ -10419,7 +10419,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                             </div>
                             {delta!=null && (
                               <div style={{fontSize:13,fontWeight:800,color:delta>0?"#4CAF7D":delta<0?"#C0392B":T.sub,flexShrink:0}}>
-                                {delta>0?`+${delta}`:delta<0?`${delta}`:"—"}
+                                {delta>0?`+${delta}`:delta<0?`${delta}`:"0"}
                               </div>
                             )}
                           </div>
@@ -11700,7 +11700,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                     })}
                                     {/* Hours total */}
                                     <td style={{padding:"10px 6px",textAlign:"center",borderLeft:"2px solid #E8E4DF",fontWeight:900,fontSize:14,color:wH>0?"#1C1C1C":"#CCC"}}>
-                                      {wH>0?wH+"h":"—"}
+                                      {(wH||0)+"h"}
                                     </td>
                                   </tr>
                                 );
@@ -11717,7 +11717,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                                         <div>
                                           <div style={{fontWeight:800,fontSize:13,color:"#1C1C1C"}}>{dh}h</div>
                                         </div>
-                                      ):<span style={{color:"#CCC",fontSize:11}}>—</span>}
+                                      ):<span style={{color:"#999",fontWeight:800,fontSize:13}}>0h</span>}
                                     </td>
                                   );
                                 })}

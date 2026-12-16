@@ -54,6 +54,9 @@ function SalesLabor({ k, c }) {
           <text x={padL - 8} y={y(t) + 4} textAnchor="end" fontSize="10.5" fontWeight="600" fill={k.sub} style={{ fontVariantNumeric: "tabular-nums" }}>{axisMoney(t)}</text>
         </g>
       ))}
+      {c.days.map((d, i) => d.sales != null && d.sales <= 0 && (
+        <text key={"z" + d.day} x={cx(i)} y={y(0) - 24} textAnchor="middle" fontSize="11" fontWeight="700" fill={k.sub} style={{ fontVariantNumeric: "tabular-nums" }}>$0</text>
+      ))}
       {c.days.map((d, i) => d.sales != null && d.sales > 0 && (
         <g key={d.day}>
           <rect x={cx(i) - bw / 2} y={y(d.sales)} width={bw} height={Math.max(2, H - bot - y(d.sales))} rx="9" fill={i === best ? "url(#vkxbest)" : "url(#vkxbar)"} style={i === best ? { filter: "drop-shadow(0 0 10px rgba(var(--vacc-rgb,34,197,94),.45))" } : undefined} />
@@ -61,10 +64,10 @@ function SalesLabor({ k, c }) {
         </g>
       ))}
       <path d={line} fill="none" stroke={k.mode === "dark" ? "#F2B866" : "#8A4B1E"} strokeWidth="1.8" strokeDasharray="5 4" strokeLinecap="round" strokeLinejoin="round" />
-      {c.days.map((d, i) => d.labor > 0 && (
+      {c.days.map((d, i) => d.labor != null && (
         <g key={i}>
           <circle cx={cx(i)} cy={y(d.labor)} r="3.5" fill={k.surf} stroke={k.mode === "dark" ? "#F2B866" : "#8A4B1E"} strokeWidth="1.6" />
-          <text x={cx(i)} y={y(d.labor) - 9} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={k.warn} style={{ fontVariantNumeric: "tabular-nums" }}>{`$${Math.round(d.labor).toLocaleString()}`}</text>
+          <text x={cx(i)} y={y(d.labor) - 9} textAnchor="middle" fontSize="10.5" fontWeight="700" fill={k.warn} style={{ fontVariantNumeric: "tabular-nums" }}>{`$${Math.round(d.labor || 0).toLocaleString()}`}</text>
         </g>
       ))}
       {c.days.map((d, i) => <text key={d.day} x={cx(i)} y={H - 7} textAnchor="middle" fontSize="11.5" fontWeight="600" fill={k.sub}>{d.day}</text>)}
@@ -149,8 +152,8 @@ export default function OverviewPanels({ T, data }) {
         {daily.rows.map(r => (
           <div key={r.day} style={{ ...num, display: "grid", gridTemplateColumns: "48px 1fr 1fr 78px", gap: 8, padding: "9px 0", borderBottom: `1px solid ${k.line}`, fontSize: 13.5, alignItems: "center" }}>
             <span style={{ fontWeight: 700, color: k.ink }}>{r.day}</span>
-            <span style={{ textAlign: "right", color: r.salesText === "—" ? k.sub : k.ink }}>{r.salesText}</span>
-            <span style={{ textAlign: "right", color: r.laborText === "—" ? k.sub : k.ink }}>{r.laborText}</span>
+            <span style={{ textAlign: "right", color: r.salesText === "$0" ? k.sub : k.ink }}>{r.salesText}</span>
+            <span style={{ textAlign: "right", color: r.laborText === "$0" ? k.sub : k.ink }}>{r.laborText}</span>
             <span style={{ textAlign: "right", fontWeight: 700, color: r.tone ? toneColor(r.tone) : k.sub }}>{r.tone ? toneMark(r.tone) + " " : ""}{r.pctText}</span>
           </div>
         ))}
