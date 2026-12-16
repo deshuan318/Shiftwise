@@ -7128,6 +7128,12 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
   useEffect(() => {
     try { localStorage.setItem("sw_ui", uiStyle); } catch {}
   }, [uiStyle]);
+  // uicolors:v1 keep layout and colours paired: Verix layout -> Verix Dark/Light, Classic layout -> the four original themes
+  useEffect(() => {
+    const isV = themeId.startsWith("verix_");
+    if (uiStyle === "verix" && !isV) setThemeId(themeId === "commander" ? "verix_dark" : "verix_light");
+    else if (uiStyle === "classic" && isV) setThemeId(themeId === "verix_dark" ? "commander" : "fieldwork");
+  }, [uiStyle, themeId]);
 
   // Weather: asks the server to fill any missing recent days and return current
   // conditions + forecast. Runs on load and after the address is saved, so
@@ -10975,7 +10981,7 @@ const [dashSub,        setDashSub]        = useState("overview"); // Dashboard t
                       </div>
                       <div style={{fontSize:12, color:T.sub, marginBottom:8, paddingLeft:2, fontWeight:700}}>Colors</div>
                       <div className={skin?.settings ? "vset-themes" : undefined} style={{display:"flex",flexDirection:"column",gap:10}}>
-                        {Object.values(THEMES).map(theme => {
+                        {Object.values(THEMES).filter(th => (uiStyle === "verix") === th.id.startsWith("verix_")).map(theme => {
                           const isActive = themeId === theme.id;
                           return (
                             <div key={theme.id} className={skin?.settings ? "vset-theme"+(isActive?" on":"") : undefined} onClick={() => setThemeId(theme.id)}
