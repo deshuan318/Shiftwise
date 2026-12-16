@@ -37,6 +37,7 @@ register it in `index.js`, and set `skin: "studio"` on its themes. App.jsx does 
 | Coverage tab (title, day cards, tiles, shift list, replacements) | coverage | built, waiting on your check |
 | Insights tab (header, notifications, score history, results) | insights | built, waiting on your check |
 | Settings (all sections) | settings | built, waiting on your check |
+| Schedule Day view, Month view, shift time card | schedule | built, waiting on your check |
 | Timesheet sub-tab (title, week picker, punch blocks by status, actual hours) | schedule | built, waiting on your check |
 | Schedule tab (title, controls, 4 tiles, week grid, labor cost row) | schedule | rebuilt to the dark mockup, waiting on your check |
 | Schedule grid   | ScheduleGrid  | not started |
